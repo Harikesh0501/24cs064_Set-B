@@ -210,7 +210,7 @@ textarea {
 .auth-shell {
   flex: 1;
   width: 100%;
-  min-height: calc(100vh - 57px);
+  min-height: 100vh;
   display: grid;
   grid-template-columns: 1.2fr 0.8fr;
   gap: 0;
@@ -224,7 +224,7 @@ textarea {
   border-radius: 0;
   background: var(--ink-strong);
   border-right: 1px solid #262626;
-  min-height: calc(100vh - 57px);
+  min-height: 100vh;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -356,6 +356,16 @@ textarea {
   padding: 36px 40px;
 }
 
+.auth-brand-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 18px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--ink-strong);
+}
+
 .auth-card {
   width: 100%;
   max-width: 440px;
@@ -372,25 +382,6 @@ input:-webkit-autofill:focus {
   -webkit-box-shadow: 0 0 0 1000px #ffffff inset;
   -webkit-text-fill-color: #0a0a0a;
   transition: background-color 5000s ease-in-out 0s;
-}
-
-.password-rules {
-  list-style: none;
-  margin: 6px 0 0;
-  padding: 10px 12px;
-  background: var(--surface-muted);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 5px 10px;
-  font-size: 0.75rem;
-  color: var(--ink-muted);
-}
-
-.password-rules li.rule-met {
-  color: var(--ink-strong);
-  font-weight: 700;
 }
 
 .auth-header h2 {
@@ -1563,10 +1554,6 @@ input:-webkit-autofill:focus {
 
   .auth-form-pane {
     padding: 28px 20px;
-  }
-
-  .password-rules {
-    grid-template-columns: 1fr;
   }
 
   .slot-pills,

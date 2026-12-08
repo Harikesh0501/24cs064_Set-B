@@ -35,15 +35,8 @@ const CLINIC_SLIDES = [
   },
 ];
 
-function evaluatePasswordRules(pwd) {
-  return {
-    minLength: pwd.length >= 6,
-    hasUpper: /[A-Z]/.test(pwd),
-    hasLower: /[a-z]/.test(pwd),
-    hasNumber: /\d/.test(pwd),
-    hasSpecial: /[^A-Za-z0-9]/.test(pwd),
-  };
-}
+const STRONG_PASSWORD_REGEX =
+  /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{6,}$/;
 
 function LoginPage() {
   const { token, role, login } = useAuth();
@@ -72,14 +65,6 @@ function LoginPage() {
     return <Navigate to={role === 'doctor' ? '/doctor' : '/my-appointments'} replace />;
   }
 
-  const passwordRules = evaluatePasswordRules(password);
-  const isPasswordStrong =
-    passwordRules.minLength &&
-    passwordRules.hasUpper &&
-    passwordRules.hasLower &&
-    passwordRules.hasNumber &&
-    passwordRules.hasSpecial;
-
   const switchMode = (nextMode) => {
     setMode(nextMode);
     setError('');
@@ -96,7 +81,7 @@ function LoginPage() {
     e.preventDefault();
     setError('');
 
-    if (mode === 'register' && !isPasswordStrong) {
+    if (mode === 'register' && !STRONG_PASSWORD_REGEX.test(password)) {
       const msg =
         'Password must be at least 6 characters and include uppercase, lowercase, a number, and a special character.';
       setError(msg);
@@ -179,6 +164,18 @@ function LoginPage() {
 
       <div className="auth-form-pane">
         <div className="auth-card">
+          <div className="auth-brand-row">
+            <span className="brand-mark" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.8">
+                <path d="M12 5v14M5 12h14" />
+              </svg>
+            </span>
+            <span className="brand-wordmark">
+              MediSlot
+              <span className="brand-sub">Clinic</span>
+            </span>
+          </div>
+
           <div className="auth-header">
             <span className="eyebrow">Patient & Doctor Access</span>
             <h2>{mode === 'login' ? 'Sign in to MediSlot' : 'Create Patient Account'}</h2>
@@ -225,7 +222,6 @@ function LoginPage() {
                   type="text"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  placeholder="e.g., Harikesh Patel"
                   required
                   minLength={2}
                 />
@@ -239,20 +235,18 @@ function LoginPage() {
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="you@example.com"
                 required
               />
             </div>
 
             {mode === 'register' && (
               <div className="form-group">
-                <label htmlFor="phone">Phone Number (10 digits)</label>
+                <label htmlFor="phone">Phone Number</label>
                 <input
                   id="phone"
                   type="tel"
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
-                  placeholder="9876543210"
                   pattern="\d{10}"
                   title="Enter a valid 10-digit phone number"
                   required
@@ -268,11 +262,6 @@ function LoginPage() {
                   type={showPassword ? 'text' : 'password'}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  placeholder={
-                    mode === 'register'
-                      ? '6+ chars (A-Z, a-z, 0-9, symbol)'
-                      : 'Enter your password'
-                  }
                   required
                   minLength={6}
                 />
@@ -284,32 +273,12 @@ function LoginPage() {
                   {showPassword ? 'Hide' : 'Show'}
                 </button>
               </div>
-
-              {mode === 'register' && (
-                <ul className="password-rules" aria-label="Password requirements">
-                  <li className={passwordRules.minLength ? 'rule-met' : ''}>
-                    {passwordRules.minLength ? '✓' : '○'} Minimum 6 characters
-                  </li>
-                  <li className={passwordRules.hasUpper ? 'rule-met' : ''}>
-                    {passwordRules.hasUpper ? '✓' : '○'} 1 uppercase (A–Z)
-                  </li>
-                  <li className={passwordRules.hasLower ? 'rule-met' : ''}>
-                    {passwordRules.hasLower ? '✓' : '○'} 1 lowercase (a–z)
-                  </li>
-                  <li className={passwordRules.hasNumber ? 'rule-met' : ''}>
-                    {passwordRules.hasNumber ? '✓' : '○'} 1 number (0–9)
-                  </li>
-                  <li className={passwordRules.hasSpecial ? 'rule-met' : ''}>
-                    {passwordRules.hasSpecial ? '✓' : '○'} 1 special character (!@#$...)
-                  </li>
-                </ul>
-              )}
             </div>
 
             <button
               type="submit"
               className="btn btn-primary btn-full"
-              disabled={submitting || (mode === 'register' && !isPasswordStrong)}
+              disabled={submitting}
             >
               {submitting
                 ? mode === 'login'

@@ -16,7 +16,7 @@ function AppLayout() {
 
   return (
     <div className="app-shell">
-      <NavBar />
+      {!isAuthPage && <NavBar />}
       <main className={isAuthPage ? 'main-content-full' : 'main-content'}>
         <Routes>
           <Route path="/" element={<LoginPage />} />

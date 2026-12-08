@@ -215,23 +215,152 @@ textarea {
 /* Auth Page */
 .auth-shell {
   display: grid;
-  grid-template-columns: 1.05fr 0.95fr;
+  grid-template-columns: 1.12fr 0.88fr;
   gap: 28px;
-  align-items: center;
-  padding: 24px 0;
+  align-items: stretch;
+  padding: 20px 0;
 }
 
-.auth-showcase {
-  background: var(--ink-strong);
-  color: #ffffff;
+.auth-carousel-panel {
+  position: relative;
+  overflow: hidden;
   border-radius: var(--radius-lg);
-  padding: 36px;
+  background: var(--ink-strong);
+  border: 1px solid #262626;
+  min-height: 540px;
+  box-shadow: var(--shadow-md);
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 28px;
-  min-height: 460px;
-  box-shadow: var(--shadow-md);
+}
+
+.carousel-track {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  width: 100%;
+  height: 100%;
+  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.carousel-slide {
+  min-width: 100%;
+  height: 100%;
+}
+
+.carousel-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  filter: grayscale(100%) contrast(1.06);
+}
+
+.carousel-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 0.55) 0%,
+    rgba(0, 0, 0, 0.12) 40%,
+    rgba(0, 0, 0, 0.86) 100%
+  );
+  pointer-events: none;
+}
+
+.carousel-top-bar {
+  position: relative;
+  z-index: 2;
+  padding: 24px 26px 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.carousel-nav-btns {
+  display: flex;
+  gap: 6px;
+}
+
+.carousel-arrow-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  background: rgba(10, 10, 10, 0.65);
+  backdrop-filter: blur(6px);
+  color: #ffffff;
+  font-size: 1.2rem;
+  line-height: 1;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.carousel-arrow-btn:hover {
+  background: #ffffff;
+  color: #000000;
+  border-color: #ffffff;
+}
+
+.carousel-caption-block {
+  position: relative;
+  z-index: 2;
+  padding: 26px;
+  color: #ffffff;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.carousel-step-tag {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #d4d4d4;
+}
+
+.carousel-caption-block h1 {
+  margin: 0;
+  font-size: 1.7rem;
+  line-height: 1.2;
+  letter-spacing: -0.025em;
+  color: #ffffff;
+}
+
+.carousel-caption {
+  margin: 0;
+  font-size: 0.9rem;
+  color: #e5e5e5;
+  max-width: 48ch;
+}
+
+.carousel-indicators {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.carousel-bar {
+  flex: 1;
+  max-width: 48px;
+  height: 4px;
+  border: none;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.32);
+  cursor: pointer;
+  padding: 0;
+  transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+.carousel-bar.active {
+  background: #ffffff;
+  transform: scaleY(1.25);
 }
 
 .showcase-badge {
@@ -239,56 +368,16 @@ textarea {
   align-items: center;
   gap: 8px;
   width: fit-content;
-  border: 1px solid #404040;
-  background: #171717;
-  color: #e5e5e5;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  background: rgba(10, 10, 10, 0.72);
+  backdrop-filter: blur(6px);
+  color: #ffffff;
   border-radius: 999px;
   padding: 5px 12px;
-  font-size: 0.75rem;
+  font-size: 0.72rem;
   font-weight: 600;
   letter-spacing: 0.05em;
   text-transform: uppercase;
-}
-
-.auth-showcase h1 {
-  margin: 14px 0 12px;
-  font-size: 2rem;
-  line-height: 1.2;
-  letter-spacing: -0.03em;
-}
-
-.showcase-copy {
-  color: #a3a3a3;
-  margin: 0;
-  font-size: 0.96rem;
-}
-
-.feature-list {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  border-top: 1px solid #262626;
-  padding-top: 20px;
-}
-
-.feature-list li {
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  font-size: 0.88rem;
-  color: #e5e5e5;
-}
-
-.feature-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 999px;
-  background: #ffffff;
-  margin-top: 8px;
-  flex-shrink: 0;
 }
 
 .auth-card {
@@ -1458,9 +1547,8 @@ textarea {
     grid-template-columns: 1fr;
   }
 
-  .auth-showcase {
-    min-height: auto;
-    padding: 26px;
+  .auth-carousel-panel {
+    min-height: 360px;
   }
 
   .slot-pills,

@@ -1,8 +1,39 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
 import api from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
+
+const CLINIC_SLIDES = [
+  {
+    src: '/images/slide-1.jpg',
+    tag: '01 / 04 · Specialist Care',
+    title: 'Direct Consultations Without Queue Clashes',
+    caption:
+      'Reserve verified doctor slots in seconds with atomic slot locking across every clinic department.',
+  },
+  {
+    src: '/images/slide-2.jpg',
+    tag: '02 / 04 · Smart Scheduling',
+    title: 'Zero Double-Booking Across Time Slots',
+    caption:
+      'Eight structured morning slots (09:00–12:30) normalized at UTC midnight to replace error-prone phone registers.',
+  },
+  {
+    src: '/images/slide-4.jpg',
+    tag: '03 / 04 · Multi-Speciality Team',
+    title: 'Real-Time Roster & Visit Progression',
+    caption:
+      'Doctors toggle live availability and move patients cleanly from booked to checked-in, consultation, and completed.',
+  },
+  {
+    src: '/images/slide-5.jpg',
+    tag: '04 / 04 · Modern Clinic Experience',
+    title: 'In-Person & Video Visits (20% Off)',
+    caption:
+      'Automatic server-verified fee preview with instant booking confirmation and self-service cancellation.',
+  },
+];
 
 function LoginPage() {
   const { token, role, login } = useAuth();
@@ -18,6 +49,17 @@ function LoginPage() {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
 
+  const [activeSlide, setActiveSlide] = useState(0);
+  const [isPaused, setIsPaused] = useState(false);
+
+  useEffect(() => {
+    if (isPaused) return undefined;
+    const interval = window.setInterval(() => {
+      setActiveSlide((prev) => (prev + 1) % CLINIC_SLIDES.length);
+    }, 3500);
+    return () => window.clearInterval(interval);
+  }, [isPaused]);
+
   if (token) {
     return <Navigate to={role === 'doctor' ? '/doctor' : '/my-appointments'} replace />;
   }
@@ -32,6 +74,14 @@ function LoginPage() {
     setEmail(demoEmail);
     setPassword('Password@123');
     setError('');
+  };
+
+  const goPrevSlide = () => {
+    setActiveSlide((prev) => (prev - 1 + CLINIC_SLIDES.length) % CLINIC_SLIDES.length);
+  };
+
+  const goNextSlide = () => {
+    setActiveSlide((prev) => (prev + 1) % CLINIC_SLIDES.length);
   };
 
   const handleSubmit = async (e) => {
@@ -62,32 +112,74 @@ function LoginPage() {
     }
   };
 
+  const currentSlide = CLINIC_SLIDES[activeSlide];
+
   return (
     <section className="auth-shell">
-      <div className="auth-showcase">
-        <div>
-          <span className="showcase-badge">MediSlot · Clinical Scheduling</span>
-          <h1>Precision Clinic Booking Without Register Clashes.</h1>
-          <p className="showcase-copy">
-            Replace manual phone registers with verified time-slot locking, transparent consultation
-            pricing, and real-time visit tracking across every speciality.
-          </p>
+      <div
+        className="auth-carousel-panel"
+        onMouseEnter={() => setIsPaused(true)}
+        onMouseLeave={() => setIsPaused(false)}
+      >
+        <div
+          className="carousel-track"
+          style={{ transform: `translateX(-${activeSlide * 100}%)` }}
+        >
+          {CLINIC_SLIDES.map((slide) => (
+            <div key={slide.src} className="carousel-slide">
+              <img
+                src={slide.src}
+                alt={slide.title}
+                className="carousel-image"
+                loading="eager"
+              />
+            </div>
+          ))}
         </div>
 
-        <ul className="feature-list">
-          <li>
-            <span className="feature-dot" aria-hidden="true" />
-            <span>Zero double-booked slots with atomic slot-conflict checks per doctor & date.</span>
-          </li>
-          <li>
-            <span className="feature-dot" aria-hidden="true" />
-            <span>Automatic 20% fee calculation preview for Video vs. In-Person consultations.</span>
-          </li>
-          <li>
-            <span className="feature-dot" aria-hidden="true" />
-            <span>Live clinical workflow progression from booked to completed.</span>
-          </li>
-        </ul>
+        <div className="carousel-overlay" aria-hidden="true" />
+
+        <div className="carousel-top-bar">
+          <span className="showcase-badge">MediSlot · Clinical Scheduling</span>
+          <div className="carousel-nav-btns">
+            <button
+              type="button"
+              className="carousel-arrow-btn"
+              onClick={goPrevSlide}
+              aria-label="Previous clinic slide"
+            >
+              ‹
+            </button>
+            <button
+              type="button"
+              className="carousel-arrow-btn"
+              onClick={goNextSlide}
+              aria-label="Next clinic slide"
+            >
+              ›
+            </button>
+          </div>
+        </div>
+
+        <div className="carousel-caption-block">
+          <span className="carousel-step-tag">{currentSlide.tag}</span>
+          <h1>{currentSlide.title}</h1>
+          <p className="carousel-caption">{currentSlide.caption}</p>
+
+          <div className="carousel-indicators" role="tablist" aria-label="Clinic gallery slides">
+            {CLINIC_SLIDES.map((slide, idx) => (
+              <button
+                key={slide.src}
+                type="button"
+                role="tab"
+                aria-selected={idx === activeSlide}
+                aria-label={`View slide ${idx + 1}: ${slide.title}`}
+                className={`carousel-bar ${idx === activeSlide ? 'active' : ''}`}
+                onClick={() => setActiveSlide(idx)}
+              />
+            ))}
+          </div>
+        </div>
       </div>
 
       <div className="auth-card">

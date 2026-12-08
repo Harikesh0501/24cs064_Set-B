@@ -1,8 +1,8 @@
 # MediSlot — Clinic Appointment Booking System
 
 > **ITUE301 · Open-Book Practical Examination (Set B) · CSPIT, CHARUSAT**
-> **Repository Naming Convention:** `itue301-exam-[roll-number]-[batch]` (e.g., `itue301-exam-24it045-A`)
-> **Report Filename Convention:** `[RollNo]_SetB_Report.pdf`
+> **GitHub Repository:** `https://github.com/Harikesh0501/24cs064_Set-B` (Exam naming pattern: `itue301-exam-[roll-number]-[batch]`)
+> **Report Filename:** `24cs064_SetB_Report.pdf`
 
 ---
 
@@ -283,9 +283,9 @@ Seeds at least **4 doctors** (1 with `isAvailable: false` to test unavailable-do
 3. `Dr. Rohan Desai` — `Orthopedics` — ₹650 (`isAvailable: true`)
 4. `Dr. Kavita Iyer` — `Pediatrics` — ₹450 (`isAvailable: false`)
 
-Plus optional development test accounts (clear credentials documented for testing):
-- Demo Patient (`role: 'patient'`)
-- Demo Doctor (`role: 'doctor'`)
+Plus development test accounts created idempotently by `seed.js` for rapid testing:
+- **Demo Patient:** `patient@medislot.in` / `Password@123` (`role: 'patient'`)
+- **Demo Doctor:** `doctor@medislot.in` / `Password@123` (`role: 'doctor'`)
 
 ---
 
@@ -596,14 +596,16 @@ All enhancements below preserve 100% compatibility with every mandatory exam rul
 
 ## 10. Exam Measurement Tables & Analysis (Tasks 2, 3 & 5)
 
-> **Note:** The measurement tables below will be populated with exact real values immediately after running `npm run build` and executing live requests against your MongoDB Atlas instance.
-
 ### Task 2: Lazy Loading Bundle Size Comparison
+
+Measured directly from `vite build` (`frontend/`):
 
 | Build Variant | Main JS Bundle Filename | Main JS Size (Raw / Gzip) | Separate `DoctorPanel` Chunk |
 | :--- | :--- | :--- | :--- |
-| **Before `React.lazy`** (eager import) | *Pending build measurement* | *Pending* | None |
-| **After `React.lazy + Suspense`** | *Pending build measurement* | *Pending* | `DoctorPanel-[hash].js` (*Pending size*) |
+| **Before `React.lazy`** (eager import) | `dist/assets/index-CaBc1hiY.js` | `252.23 kB` / `83.34 kB` | None |
+| **After `React.lazy + Suspense`** | `dist/assets/index-DcGbfdzl.js` | `249.04 kB` / `82.99 kB` | `dist/assets/DoctorPanel-CV0EEcrw.js` (`4.65 kB` / `1.75 kB` gzip) |
+
+Splitting `DoctorPanel` with `React.lazy` + `Suspense` moves the doctor-only dashboard out of the initial bundle so patients downloading `/` or `/book` never fetch doctor panel code until `/doctor` is opened.
 
 ### Task 3: Richardson Maturity Model Level & Justification
 
@@ -613,14 +615,27 @@ The MediSlot API models distinct domain resources under URI nouns (`/api/v1/doct
 
 ### Task 5(b): `GET /api/v1/doctors` Cache Response-Time Evidence
 
-| Trial # | `X-Cache: MISS` (ms) | `X-Cache: HIT` (ms) |
-| :---: | :---: | :---: |
-| 1 | *Pending* | *Pending* |
-| 2 | *Pending* | *Pending* |
-| 3 | *Pending* | *Pending* |
-| **Average** | **Pending ms** | **Pending ms** |
+Measured across 3 fresh `MISS` requests (after startup and cache invalidation via `PATCH /api/v1/doctors/:id`) and 3 immediate `HIT` requests against MongoDB Atlas:
 
-**Interpretation (Template — to be finalized with measured averages):** Serving `GET /api/v1/doctors` from `node-cache` (`X-Cache: HIT`) eliminates the network round-trip and MongoDB Atlas query execution incurred on a `MISS`, reducing response latency from database-bound times to sub-millisecond/low-millisecond in-memory reads.
+| Trial # | `X-Cache: MISS` Client Round-Trip (ms) | `X-Cache: HIT` Client Round-Trip (ms) | Server `requestLogger` (MISS → HIT ms) |
+| :---: | :---: | :---: | :---: |
+| 1 | `131.49` | `2.58` | `119.90` → `1.33` |
+| 2 | `72.96` | `1.18` | `49.23` → `0.55` |
+| 3 | `102.47` | `18.57` | `86.14` → `0.96` |
+| **Average** | **`102.31 ms`** | **`7.44 ms`** | **`85.09 ms` → `0.95 ms`** |
+
+**Interpretation:** Serving `GET /api/v1/doctors` from `node-cache` (`X-Cache: HIT`) bypasses the remote MongoDB Atlas query and network round-trip required on a `MISS`, cutting average HTTP latency from `102.31 ms` to `7.44 ms` (and server processing from `85.09 ms` down to `0.95 ms`).
+
+### Task 5(c): Non-Blocking EventEmitter Console Evidence
+
+Observed server stdout log proving `POST /api/v1/appointments` responds (`201`) immediately without awaiting the 2-second SMS reminder delay:
+
+```text
+[REMINDER] start | appointmentNo=MS854335997 | doctor="Dr. Aarav Mehta" | date=2026-12-25 | slot=10:00 | time=2026-12-08T08:17:34.654Z
+[POST] /api/v1/appointments 201 508.91 ms
+...
+[REMINDER] done  | appointmentNo=MS854335997 | doctor="Dr. Aarav Mehta" | date=2026-12-25 | slot=10:00 | time=2026-12-08T08:17:36.669Z
+```
 
 ### Task 5(d): Multi-Instance Scaling Analysis (3 Backend Instances Behind a Load Balancer)
 

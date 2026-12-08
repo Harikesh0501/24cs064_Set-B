@@ -1064,24 +1064,100 @@ input:-webkit-autofill:focus {
 /* Doctor Panel */
 .doctor-grid {
   display: grid;
-  grid-template-columns: 0.95fr 1.5fr;
+  grid-template-columns: 0.88fr 1.62fr;
   gap: 28px;
   align-items: start;
 }
 
-.stack-list {
+.doctor-sidebar-card {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  margin-top: 14px;
+  gap: 24px;
 }
 
-.doctor-row,
-.queue-item {
+.section-head h2,
+.queue-header-bar h2 {
+  margin: 0 0 4px;
+}
+
+.roster-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.doctor-row {
   border: 1px solid var(--border);
   background: var(--surface-muted);
   border-radius: 10px;
-  padding: 13px 14px;
+  padding: 16px 18px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.doctor-row-info {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.row-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.manual-advance-box {
+  padding-top: 20px;
+  border-top: 1px solid var(--border);
+}
+
+.manual-advance-box h3 {
+  margin: 0 0 4px;
+  font-size: 1rem;
+}
+
+.queue-header-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+}
+
+.queue-toolbar {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  background: var(--surface-muted);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  margin-bottom: 22px;
+}
+
+.queue-list {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.queue-card {
+  border: 1px solid var(--border);
+  background: #ffffff;
+  border-radius: var(--radius);
+  padding: 20px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  box-shadow: var(--shadow-sm);
+}
+
+.queue-card-head {
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -1089,22 +1165,43 @@ input:-webkit-autofill:focus {
   flex-wrap: wrap;
 }
 
-.row-actions {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
 .queue-top {
   display: flex;
   align-items: center;
   gap: 8px;
-  margin-bottom: 4px;
+  flex-wrap: wrap;
+}
+
+.queue-meta-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  background: var(--surface-muted);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 13px 16px;
+}
+
+.finalized-badge {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--ink-muted);
+  padding: 4px 10px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface-muted);
+}
+
+.empty-queue-box {
+  text-align: center;
+  padding: 36px 20px;
+  border: 1px dashed var(--border);
+  border-radius: 10px;
 }
 
 .inline-form {
   display: flex;
-  gap: 8px;
+  gap: 10px;
   margin-top: 12px;
 }
 
@@ -1116,8 +1213,7 @@ input:-webkit-autofill:focus {
 .queue-tabs {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
-  margin-top: 10px;
+  gap: 8px;
 }
 
 .queue-tab {
@@ -1125,8 +1221,8 @@ input:-webkit-autofill:focus {
   background: #ffffff;
   color: var(--ink-secondary);
   border-radius: 999px;
-  padding: 4px 11px;
-  font-size: 0.78rem;
+  padding: 5px 13px;
+  font-size: 0.8rem;
   font-weight: 600;
   cursor: pointer;
 }
@@ -1137,25 +1233,12 @@ input:-webkit-autofill:focus {
   color: #ffffff;
 }
 
-/* Header actions & Cache Badge */
+/* Header actions */
 .header-actions {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
   flex-wrap: wrap;
-}
-
-.cache-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: 0.75rem;
-  background: #ffffff;
-  border: 1px solid #d4d4d4;
-  border-radius: 999px;
-  padding: 5px 11px;
-  color: var(--ink);
 }
 
 /* Doctor Selector Cards & Department Filter */
@@ -1330,20 +1413,19 @@ input:-webkit-autofill:focus {
   flex-wrap: wrap;
 }
 
-/* DoctorPanel Queue Search, Notes & Stepper */
+/* DoctorPanel Queue Search & Stepper */
 .queue-controls {
   display: flex;
-  gap: 8px;
+  gap: 10px;
   align-items: center;
-  margin-top: 10px;
 }
 
 .queue-search-input {
   flex: 1;
-  padding: 8px 12px;
+  padding: 9px 13px;
   border: 1px solid #d4d4d4;
   border-radius: var(--radius-sm);
-  font-size: 0.86rem;
+  font-size: 0.88rem;
   background: #ffffff;
 }
 
@@ -1353,31 +1435,11 @@ input:-webkit-autofill:focus {
   box-shadow: 0 0 0 3px var(--ring);
 }
 
-.queue-item-column {
-  flex-direction: column;
-  align-items: stretch;
-  gap: 10px;
-}
-
-.queue-main-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
-  flex-wrap: wrap;
-}
-
-.queue-note {
-  margin-top: 4px;
-  font-size: 0.78rem;
-  color: var(--ink-secondary);
-}
-
 .stepper-track {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 6px;
-  padding-top: 8px;
+  gap: 10px;
+  padding-top: 12px;
   border-top: 1px dashed var(--border);
 }
 
@@ -1540,7 +1602,8 @@ input:-webkit-autofill:focus {
   }
 
   .slot-pills,
-  .stepper-track {
+  .stepper-track,
+  .queue-meta-grid {
     grid-template-columns: repeat(2, 1fr);
   }
 

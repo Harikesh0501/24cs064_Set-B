@@ -22,7 +22,6 @@ function BookAppointmentPage() {
   const [doctors, setDoctors] = useState([]);
   const [loadingDoctors, setLoadingDoctors] = useState(true);
   const [doctorLoadError, setDoctorLoadError] = useState('');
-  const [cacheMeta, setCacheMeta] = useState({ status: '', latencyMs: null });
   const [selectedDepartment, setSelectedDepartment] = useState('All');
 
   const [doctorId, setDoctorId] = useState(preselectedDoctorId);
@@ -43,13 +42,8 @@ function BookAppointmentPage() {
     async (isRefresh = false) => {
       if (!isRefresh) setLoadingDoctors(true);
       setDoctorLoadError('');
-      const start = performance.now();
       try {
         const res = await api.get('/doctors');
-        const latencyMs = Math.round(performance.now() - start);
-        const cacheStatus = (res.headers?.['x-cache'] || '').toUpperCase();
-        setCacheMeta({ status: cacheStatus, latencyMs });
-
         const list = res.data?.data || [];
         setDoctors(list);
 
@@ -59,8 +53,8 @@ function BookAppointmentPage() {
           return firstAvailable ? firstAvailable._id : '';
         });
 
-        if (isRefresh && cacheStatus) {
-          showToast(`Doctors refreshed (X-Cache: ${cacheStatus} · ${latencyMs} ms)`);
+        if (isRefresh) {
+          showToast('Doctors availability refreshed');
         }
       } catch {
         setDoctorLoadError('Unable to load doctors list. Please refresh and try again.');
@@ -169,15 +163,9 @@ function BookAppointmentPage() {
           </p>
         </div>
         <div className="header-actions">
-          {cacheMeta.status && (
-            <span className="cache-badge" title="Response header X-Cache from GET /api/v1/doctors">
-              X-Cache: <strong>{cacheMeta.status}</strong>
-              {cacheMeta.latencyMs !== null && ` · ${cacheMeta.latencyMs}ms`}
-            </span>
-          )}
           <button
             type="button"
-            className="btn btn-outline btn-sm"
+            className="btn btn-outline"
             onClick={() => loadDoctors(true)}
           >
             Refresh Doctors

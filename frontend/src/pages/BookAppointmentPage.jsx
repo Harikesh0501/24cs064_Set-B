@@ -201,10 +201,10 @@ function BookAppointmentPage() {
         </div>
       ) : (
         <div className="booking-grid">
-          <form onSubmit={handleSubmit} className="panel-card form-stack no-print">
+          <form onSubmit={handleSubmit} className="panel-card form-stack form-stack-spacious no-print">
             <div className="form-group">
               <div className="label-row">
-                <label htmlFor="doctor">Specialist Doctor</label>
+                <label>Specialist Doctor</label>
                 <span className="muted small">{visibleDoctors.length} listed</span>
               </div>
 
@@ -251,27 +251,6 @@ function BookAppointmentPage() {
                   );
                 })}
               </div>
-
-              <select
-                id="doctor"
-                value={doctorId}
-                onChange={(e) => {
-                  setDoctorId(e.target.value);
-                  setBookingError('');
-                  setBookingResult(null);
-                }}
-                required
-              >
-                <option value="" disabled>
-                  -- Select a doctor --
-                </option>
-                {doctors.map((doc) => (
-                  <option key={doc._id} value={doc._id}>
-                    {doc.name} — {doc.specialization} (₹{doc.consultationFee})
-                    {!doc.isAvailable ? ' [Unavailable]' : ''}
-                  </option>
-                ))}
-              </select>
             </div>
 
             <div className="form-row">
@@ -298,53 +277,18 @@ function BookAppointmentPage() {
                   value={visitType}
                   onChange={(e) => setVisitType(e.target.value)}
                 >
-                  <option value="in-person">In-Person Visit</option>
+                  <option value="in-person">In-Person Visit (100% fee)</option>
                   <option value="video">Video Consultation (20% off)</option>
                 </select>
               </div>
             </div>
 
-            <div className="visit-toggle-grid" role="group" aria-label="Visit mode quick select">
-              <button
-                type="button"
-                className={`visit-option ${visitType === 'in-person' ? 'selected' : ''}`}
-                onClick={() => setVisitType('in-person')}
-              >
-                <span className="visit-option-title">In-Person Clinic Visit</span>
-                <span className="visit-option-sub">100% standard consultation fee</span>
-              </button>
-              <button
-                type="button"
-                className={`visit-option ${visitType === 'video' ? 'selected' : ''}`}
-                onClick={() => setVisitType('video')}
-              >
-                <span className="visit-option-title">Video Consultation</span>
-                <span className="visit-option-sub">80% fee (20% tele-visit discount)</span>
-              </button>
-            </div>
-
             <div className="form-group">
-              <label htmlFor="timeSlot">Time Slot</label>
-              <select
-                id="timeSlot"
-                value={timeSlot}
-                onChange={(e) => {
-                  setTimeSlot(e.target.value);
-                  setBookingError('');
-                }}
-                required
-              >
-                {TIME_SLOTS.map((slot) => {
-                  const isTaken = bookedSlots.includes(slot);
-                  return (
-                    <option key={slot} value={slot}>
-                      {slot} {isTaken ? '(Booked)' : '(Available)'}
-                    </option>
-                  );
-                })}
-              </select>
-
-              <div className="slot-pills" aria-label="Quick slot selector">
+              <div className="label-row">
+                <label>Time Slot</label>
+                <span className="muted small">Selected: {timeSlot}</span>
+              </div>
+              <div className="slot-pills" aria-label="Time slot selector">
                 {TIME_SLOTS.map((slot) => {
                   const isTaken = bookedSlots.includes(slot);
                   const isSelected = timeSlot === slot;

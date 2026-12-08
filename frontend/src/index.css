@@ -55,9 +55,9 @@ textarea {
 .main-content {
   flex: 1;
   width: 100%;
-  max-width: 1140px;
+  max-width: 1440px;
   margin: 0 auto;
-  padding: 32px 20px 56px;
+  padding: 36px 36px 64px;
 }
 
 .main-content-full {
@@ -78,19 +78,14 @@ textarea {
 }
 
 .navbar-inner {
-  max-width: 1140px;
+  max-width: 1440px;
   margin: 0 auto;
-  padding: 12px 20px;
+  padding: 14px 36px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 16px;
   flex-wrap: wrap;
-}
-
-.navbar-inner-full {
-  max-width: 100%;
-  padding: 12px 28px;
 }
 
 .brand {
@@ -587,7 +582,7 @@ input:-webkit-autofill:focus {
 .page-container {
   display: flex;
   flex-direction: column;
-  gap: 22px;
+  gap: 26px;
 }
 
 .page-header {
@@ -634,7 +629,11 @@ input:-webkit-autofill:focus {
   border: 1px solid var(--border);
   border-radius: var(--radius);
   box-shadow: var(--shadow-sm);
-  padding: 24px;
+  padding: 28px;
+}
+
+.form-stack-spacious {
+  gap: 22px;
 }
 
 .loading-card,
@@ -678,8 +677,8 @@ input:-webkit-autofill:focus {
 /* Booking grid & interactive monochrome widgets */
 .booking-grid {
   display: grid;
-  grid-template-columns: 1.45fr 1fr;
-  gap: 22px;
+  grid-template-columns: 1.55fr 0.95fr;
+  gap: 28px;
   align-items: start;
 }
 
@@ -932,19 +931,21 @@ input:-webkit-autofill:focus {
 
 .cards-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-  gap: 16px;
+  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+  gap: 20px;
+  align-items: stretch;
 }
 
 .appointment-card {
+  height: 100%;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius);
   box-shadow: var(--shadow-sm);
-  padding: 18px;
+  padding: 22px;
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 16px;
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
@@ -1052,16 +1053,19 @@ input:-webkit-autofill:focus {
 }
 
 .card-actions {
+  margin-top: auto;
   display: flex;
   justify-content: flex-end;
-  padding-top: 2px;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
 }
 
 /* Doctor Panel */
 .doctor-grid {
   display: grid;
-  grid-template-columns: 0.95fr 1.45fr;
-  gap: 20px;
+  grid-template-columns: 0.95fr 1.5fr;
+  gap: 28px;
   align-items: start;
 }
 
@@ -1154,23 +1158,6 @@ input:-webkit-autofill:focus {
   color: var(--ink);
 }
 
-.session-pill {
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: 0.73rem;
-  font-weight: 600;
-  padding: 4px 9px;
-  border-radius: 999px;
-  border: 1px solid var(--border);
-  background: var(--surface-muted);
-  color: var(--ink-secondary);
-}
-
-.session-pill.session-warning {
-  background: var(--ink-strong);
-  border-color: var(--ink-strong);
-  color: #ffffff;
-}
-
 /* Doctor Selector Cards & Department Filter */
 .label-row {
   display: flex;
@@ -1187,7 +1174,7 @@ input:-webkit-autofill:focus {
 .doctor-picker-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 8px;
+  gap: 12px;
 }
 
 .doctor-pick-card {
@@ -1195,12 +1182,12 @@ input:-webkit-autofill:focus {
   background: #ffffff;
   color: var(--ink);
   border-radius: var(--radius-sm);
-  padding: 10px 12px;
+  padding: 13px 15px;
   text-align: left;
   cursor: pointer;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 5px;
   transition: all 0.15s ease;
 }
 
@@ -1313,10 +1300,6 @@ input:-webkit-autofill:focus {
 .notes-label {
   font-weight: 700;
   color: var(--ink);
-}
-
-.card-actions {
-  gap: 8px;
 }
 
 /* MyAppointments 4-col filter & Cancel confirm */

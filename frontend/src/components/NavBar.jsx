@@ -1,33 +1,26 @@
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import {
-  formatRemainingTime,
-  getTokenRemainingSeconds,
-} from '../constants/appointment';
+import { getTokenRemainingSeconds } from '../constants/appointment';
 
 function NavBar() {
   const { user, token, role, logout } = useAuth();
   const navigate = useNavigate();
-  const [secondsLeft, setSecondsLeft] = useState(() => getTokenRemainingSeconds(token));
 
+  // Keep silent auto-logout check when JWT expires without showing a JWT badge in UI
   useEffect(() => {
-    if (!token) {
-      setSecondsLeft(null);
-      return undefined;
-    }
+    if (!token) return undefined;
 
-    const updateRemaining = () => {
+    const checkExpiry = () => {
       const remaining = getTokenRemainingSeconds(token);
-      setSecondsLeft(remaining);
       if (remaining === 0) {
         logout();
         navigate('/', { replace: true });
       }
     };
 
-    updateRemaining();
-    const timer = window.setInterval(updateRemaining, 1000);
+    checkExpiry();
+    const timer = window.setInterval(checkExpiry, 15000);
     return () => window.clearInterval(timer);
   }, [token, logout, navigate]);
 
@@ -45,7 +38,7 @@ function NavBar() {
 
   return (
     <header className="navbar no-print">
-      <div className={`navbar-inner ${!token ? 'navbar-inner-full' : ''}`}>
+      <div className="navbar-inner">
         <Link
           to={token ? (role === 'doctor' ? '/doctor' : '/my-appointments') : '/'}
           className="brand"
@@ -87,14 +80,6 @@ function NavBar() {
             </nav>
 
             <div className="nav-user">
-              {secondsLeft !== null && (
-                <span
-                  className={`session-pill ${secondsLeft < 300 ? 'session-warning' : ''}`}
-                  title="JWT session time remaining (1h validity)"
-                >
-                  JWT {formatRemainingTime(secondsLeft)}
-                </span>
-              )}
               <div className="user-pill">
                 <span className="user-avatar" aria-hidden="true">
                   {initials}

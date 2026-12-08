@@ -1,7 +1,8 @@
-import { useEffect, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useCallback, useEffect, useState } from 'react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import api from '../services/api';
 import { useAuth } from '../context/AuthContext';
+import { useToast } from '../context/ToastContext';
 import {
   TIME_SLOTS,
   calculatePayableFee,
@@ -10,53 +11,69 @@ import {
 } from '../constants/appointment';
 
 function BookAppointmentPage() {
-  const { token, logout } = useAuth();
+  const { token, user, logout } = useAuth();
+  const { showToast } = useToast();
+  const location = useLocation();
   const navigate = useNavigate();
+
+  const preselectedDoctorId = location.state?.preselectedDoctorId || '';
+  const preselectedVisitType = location.state?.preselectedVisitType || '';
 
   const [doctors, setDoctors] = useState([]);
   const [loadingDoctors, setLoadingDoctors] = useState(true);
   const [doctorLoadError, setDoctorLoadError] = useState('');
+  const [cacheMeta, setCacheMeta] = useState({ status: '', latencyMs: null });
+  const [selectedDepartment, setSelectedDepartment] = useState('All');
 
-  const [doctorId, setDoctorId] = useState('');
+  const [doctorId, setDoctorId] = useState(preselectedDoctorId);
   const [date, setDate] = useState(getTodayInputDate);
   const [timeSlot, setTimeSlot] = useState('09:00');
-  const [visitType, setVisitType] = useState('in-person');
+  const [visitType, setVisitType] = useState(
+    preselectedVisitType === 'video' ? 'video' : 'in-person'
+  );
   const [notes, setNotes] = useState('');
 
   const [bookedSlots, setBookedSlots] = useState([]);
   const [submitting, setSubmitting] = useState(false);
   const [bookingError, setBookingError] = useState('');
   const [bookingResult, setBookingResult] = useState(null);
+  const [copiedRef, setCopiedRef] = useState(false);
 
-  useEffect(() => {
-    let active = true;
-    async function loadDoctors() {
-      setLoadingDoctors(true);
+  const loadDoctors = useCallback(
+    async (isRefresh = false) => {
+      if (!isRefresh) setLoadingDoctors(true);
       setDoctorLoadError('');
+      const start = performance.now();
       try {
         const res = await api.get('/doctors');
-        if (!active) return;
+        const latencyMs = Math.round(performance.now() - start);
+        const cacheStatus = (res.headers?.['x-cache'] || '').toUpperCase();
+        setCacheMeta({ status: cacheStatus, latencyMs });
+
         const list = res.data?.data || [];
         setDoctors(list);
-        const firstAvailable = list.find((d) => d.isAvailable) || list[0];
-        if (firstAvailable) {
-          setDoctorId(firstAvailable._id);
+
+        setDoctorId((prevId) => {
+          if (prevId && list.some((d) => d._id === prevId)) return prevId;
+          const firstAvailable = list.find((d) => d.isAvailable) || list[0];
+          return firstAvailable ? firstAvailable._id : '';
+        });
+
+        if (isRefresh && cacheStatus) {
+          showToast(`Doctors refreshed (X-Cache: ${cacheStatus} · ${latencyMs} ms)`);
         }
       } catch {
-        if (active) {
-          setDoctorLoadError('Unable to load doctors list. Please refresh and try again.');
-        }
+        setDoctorLoadError('Unable to load doctors list. Please refresh and try again.');
       } finally {
-        if (active) {
-          setLoadingDoctors(false);
-        }
+        setLoadingDoctors(false);
       }
-    }
-    loadDoctors();
-    return () => {
-      active = false;
-    };
-  }, []);
+    },
+    [showToast]
+  );
+
+  useEffect(() => {
+    loadDoctors(false);
+  }, [loadDoctors]);
 
   useEffect(() => {
     let active = true;
@@ -91,6 +108,12 @@ function BookAppointmentPage() {
     ? calculatePayableFee(selectedDoctor.consultationFee, visitType)
     : 0;
 
+  const departments = ['All', ...new Set(doctors.map((d) => d.specialization))];
+  const visibleDoctors =
+    selectedDepartment === 'All'
+      ? doctors
+      : doctors.filter((d) => d.specialization === selectedDepartment);
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     setBookingError('');
@@ -103,56 +126,132 @@ function BookAppointmentPage() {
         { doctorId, date, timeSlot, visitType, notes },
         { headers: { Authorization: `Bearer ${token}` } }
       );
+      const apptNo = res.data.appointmentNo || res.data.data?.appointmentNo;
       setBookingResult({
-        appointmentNo: res.data.appointmentNo || res.data.data?.appointmentNo,
+        appointmentNo: apptNo,
         data: res.data.data,
       });
       setNotes('');
+      showToast(`Appointment ${apptNo} booked successfully`, 'success');
     } catch (err) {
       if (err.response?.status === 401) {
         logout();
         navigate('/', { replace: true });
         return;
       }
-      setBookingError(
-        err.response?.data?.message || 'Unable to book appointment. Please try again.'
-      );
+      const msg = err.response?.data?.message || 'Unable to book appointment. Please try again.';
+      setBookingError(msg);
+      showToast(msg, 'error');
     } finally {
       setSubmitting(false);
     }
   };
 
+  const handleCopyBookingRef = async () => {
+    if (!bookingResult?.appointmentNo) return;
+    try {
+      await navigator.clipboard.writeText(bookingResult.appointmentNo);
+      setCopiedRef(true);
+      window.setTimeout(() => setCopiedRef(false), 1500);
+    } catch {
+      // Ignore clipboard restriction
+    }
+  };
+
   return (
     <section className="page-container">
-      <div className="page-header">
+      <div className="page-header no-print">
         <div>
           <span className="eyebrow">Schedule Visit</span>
           <h1>Book an Appointment</h1>
           <p className="muted">
-            Choose a specialist, visit date, time slot, and consultation mode.
+            Filter by speciality, inspect live slot availability, and verify your consultation fee.
           </p>
         </div>
-        <Link to="/my-appointments" className="btn btn-outline">
-          View My Appointments
-        </Link>
+        <div className="header-actions">
+          {cacheMeta.status && (
+            <span className="cache-badge" title="Response header X-Cache from GET /api/v1/doctors">
+              X-Cache: <strong>{cacheMeta.status}</strong>
+              {cacheMeta.latencyMs !== null && ` · ${cacheMeta.latencyMs}ms`}
+            </span>
+          )}
+          <button
+            type="button"
+            className="btn btn-outline btn-sm"
+            onClick={() => loadDoctors(true)}
+          >
+            Refresh Doctors
+          </button>
+          <Link to="/my-appointments" className="btn btn-outline">
+            My Appointments
+          </Link>
+        </div>
       </div>
 
       {doctorLoadError && (
-        <div className="alert alert-error" role="alert">
+        <div className="alert alert-error no-print" role="alert">
           {doctorLoadError}
         </div>
       )}
 
       {loadingDoctors ? (
-        <div className="loading-card">
+        <div className="loading-card no-print">
           <div className="spinner" aria-hidden="true" />
           <span>Loading clinic doctors and consultation fees…</span>
         </div>
       ) : (
         <div className="booking-grid">
-          <form onSubmit={handleSubmit} className="panel-card form-stack">
+          <form onSubmit={handleSubmit} className="panel-card form-stack no-print">
             <div className="form-group">
-              <label htmlFor="doctor">Specialist Doctor</label>
+              <div className="label-row">
+                <label htmlFor="doctor">Specialist Doctor</label>
+                <span className="muted small">{visibleDoctors.length} listed</span>
+              </div>
+
+              <div className="dept-pills" role="group" aria-label="Filter doctors by specialization">
+                {departments.map((dept) => (
+                  <button
+                    key={dept}
+                    type="button"
+                    className={`queue-tab ${selectedDepartment === dept ? 'active' : ''}`}
+                    onClick={() => setSelectedDepartment(dept)}
+                  >
+                    {dept}
+                  </button>
+                ))}
+              </div>
+
+              <div className="doctor-picker-grid">
+                {visibleDoctors.map((doc) => {
+                  const isSelected = doc._id === doctorId;
+                  return (
+                    <button
+                      key={doc._id}
+                      type="button"
+                      className={`doctor-pick-card ${isSelected ? 'selected' : ''} ${
+                        !doc.isAvailable ? 'unavailable-card' : ''
+                      }`}
+                      onClick={() => {
+                        setDoctorId(doc._id);
+                        setBookingError('');
+                        setBookingResult(null);
+                      }}
+                    >
+                      <div className="pick-top">
+                        <strong>{doc.name}</strong>
+                        <span className="pick-fee">₹{doc.consultationFee}</span>
+                      </div>
+                      <div className="pick-bottom">
+                        <span>{doc.specialization}</span>
+                        <span className="pick-status">
+                          {doc.isAvailable ? 'Available' : 'Unavailable'}
+                        </span>
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+
               <select
                 id="doctor"
                 value={doctorId}
@@ -288,12 +387,30 @@ function BookAppointmentPage() {
             )}
 
             {bookingResult && (
-              <div className="alert alert-success" role="status">
-                <strong>Appointment Confirmed.</strong> Reference:{' '}
-                <span className="mono">{bookingResult.appointmentNo}</span>.{' '}
-                <Link to="/my-appointments" className="inline-link">
-                  View in My Appointments →
-                </Link>
+              <div className="alert alert-success confirmation-box" role="status">
+                <div>
+                  <strong>Appointment Confirmed.</strong> Reference:{' '}
+                  <span className="mono">{bookingResult.appointmentNo}</span>
+                </div>
+                <div className="confirmation-actions">
+                  <button
+                    type="button"
+                    className="btn btn-outline btn-sm"
+                    onClick={handleCopyBookingRef}
+                  >
+                    {copiedRef ? 'Copied!' : 'Copy ID'}
+                  </button>
+                  <button
+                    type="button"
+                    className="btn btn-outline btn-sm"
+                    onClick={() => window.print()}
+                  >
+                    Print Slip
+                  </button>
+                  <Link to="/my-appointments" className="inline-link">
+                    My Appointments →
+                  </Link>
+                </div>
               </div>
             )}
 
@@ -302,11 +419,21 @@ function BookAppointmentPage() {
             </button>
           </form>
 
-          <aside className="panel-card summary-card">
-            <span className="eyebrow">Live Calculation</span>
-            <h2>Booking Summary</h2>
+          <aside className="panel-card summary-card print-slip">
+            <div className="print-only-header">
+              <h2>MediSlot Clinic — Appointment Slip</h2>
+              <p>Patient: {user?.name || 'Patient'}</p>
+            </div>
+            <span className="eyebrow no-print">Live Calculation</span>
+            <h2 className="no-print">Booking Summary</h2>
             {selectedDoctor ? (
               <div className="summary-list">
+                {bookingResult?.appointmentNo && (
+                  <div className="summary-row">
+                    <span>Reference No.</span>
+                    <strong className="mono">{bookingResult.appointmentNo}</strong>
+                  </div>
+                )}
                 <div className="summary-row">
                   <span>Specialist</span>
                   <strong>{selectedDoctor.name}</strong>

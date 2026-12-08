@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import api from '../services/api';
 import { useAuth } from '../context/AuthContext';
+import { useToast } from '../context/ToastContext';
 import AppointmentCard from '../components/AppointmentCard';
 import {
   STATUS_FILTER_OPTIONS,
@@ -10,16 +11,19 @@ import {
 
 function MyAppointmentsPage() {
   const { token, logout } = useAuth();
+  const { showToast } = useToast();
   const navigate = useNavigate();
 
   const [appointments, setAppointments] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
-  const [actionMessage, setActionMessage] = useState('');
+  const [pendingCancelNo, setPendingCancelNo] = useState('');
+  const [cancelling, setCancelling] = useState(false);
 
   const [statusFilter, setStatusFilter] = useState('All');
   const [typeFilter, setTypeFilter] = useState('All');
   const [searchQuery, setSearchQuery] = useState('');
+  const [sortBy, setSortBy] = useState('date-desc');
 
   useEffect(() => {
     let active = true;
@@ -56,11 +60,19 @@ function MyAppointmentsPage() {
     };
   }, [token, logout, navigate]);
 
-  const handleCancel = async (appointmentNo) => {
-    const target = appointments.find((a) => a.appointmentNo === appointmentNo);
-    if (!target) return;
+  const handleRequestCancel = (appointmentNo) => {
+    setPendingCancelNo(appointmentNo);
+    setError('');
+  };
 
-    setActionMessage('');
+  const handleConfirmCancel = async () => {
+    const target = appointments.find((a) => a.appointmentNo === pendingCancelNo);
+    if (!target) {
+      setPendingCancelNo('');
+      return;
+    }
+
+    setCancelling(true);
     setError('');
 
     try {
@@ -74,42 +86,67 @@ function MyAppointmentsPage() {
         setAppointments((prev) =>
           prev.map((item) => (item._id === updated._id ? updated : item))
         );
-        setActionMessage(`Appointment ${appointmentNo} cancelled successfully.`);
+        showToast(`Appointment ${pendingCancelNo} cancelled`, 'success');
       }
+      setPendingCancelNo('');
     } catch (err) {
       if (err.response?.status === 401) {
         logout();
         navigate('/', { replace: true });
         return;
       }
-      setError(
-        err.response?.data?.message || 'Unable to cancel appointment. Please try again.'
-      );
+      const msg =
+        err.response?.data?.message || 'Unable to cancel appointment. Please try again.';
+      setError(msg);
+      showToast(msg, 'error');
+    } finally {
+      setCancelling(false);
     }
   };
 
-  const filteredAppointments = appointments.filter((a) => {
-    const matchesStatus = statusFilter === 'All' || a.status === statusFilter;
-    const matchesType = typeFilter === 'All' || a.visitType === typeFilter;
-    const query = searchQuery.trim().toLowerCase();
-    const matchesSearch =
-      !query ||
-      a.appointmentNo?.toLowerCase().includes(query) ||
-      a.doctorId?.name?.toLowerCase().includes(query) ||
-      a.doctorId?.specialization?.toLowerCase().includes(query);
+  const handleRebook = (appt) => {
+    navigate('/book', {
+      state: {
+        preselectedDoctorId: appt.doctorId?._id || '',
+        preselectedVisitType: appt.visitType || 'in-person',
+      },
+    });
+  };
 
-    return matchesStatus && matchesType && matchesSearch;
-  });
+  const filteredAppointments = appointments
+    .filter((a) => {
+      const matchesStatus = statusFilter === 'All' || a.status === statusFilter;
+      const matchesType = typeFilter === 'All' || a.visitType === typeFilter;
+      const query = searchQuery.trim().toLowerCase();
+      const matchesSearch =
+        !query ||
+        a.appointmentNo?.toLowerCase().includes(query) ||
+        a.doctorId?.name?.toLowerCase().includes(query) ||
+        a.doctorId?.specialization?.toLowerCase().includes(query);
+
+      return matchesStatus && matchesType && matchesSearch;
+    })
+    .sort((a, b) => {
+      if (sortBy === 'date-asc') {
+        return new Date(a.date) - new Date(b.date);
+      }
+      if (sortBy === 'fee-desc') {
+        return (b.fee || 0) - (a.fee || 0);
+      }
+      return new Date(b.date) - new Date(a.date);
+    });
 
   const bookedCount = appointments.filter((a) => a.status === 'booked').length;
   const completedCount = appointments.filter((a) => a.status === 'completed').length;
-  const cancelledCount = appointments.filter((a) => a.status === 'cancelled').length;
+  const totalSpend = appointments
+    .filter((a) => a.status !== 'cancelled')
+    .reduce((sum, a) => sum + (Number(a.fee) || 0), 0);
   const hasActiveFilters =
     statusFilter !== 'All' || typeFilter !== 'All' || searchQuery.trim() !== '';
 
   return (
     <section className="page-container">
-      <div className="page-header">
+      <div className="page-header no-print">
         <div>
           <span className="eyebrow">Patient Records</span>
           <h1>My Appointments</h1>
@@ -117,9 +154,19 @@ function MyAppointmentsPage() {
             Track scheduled visits, filter instantly on the client, and manage cancellations.
           </p>
         </div>
-        <Link to="/book" className="btn btn-primary">
-          + Book New Appointment
-        </Link>
+        <div className="header-actions">
+          <button
+            type="button"
+            className="btn btn-outline"
+            onClick={() => window.print()}
+            disabled={appointments.length === 0}
+          >
+            Print Summary
+          </button>
+          <Link to="/book" className="btn btn-primary">
+            + Book New Appointment
+          </Link>
+        </div>
       </div>
 
       {!loading && !error && (
@@ -137,13 +184,13 @@ function MyAppointmentsPage() {
             <strong>{completedCount}</strong>
           </div>
           <div className="stat-chip">
-            <span className="stat-label">Cancelled</span>
-            <strong>{cancelledCount}</strong>
+            <span className="stat-label">Active Spend</span>
+            <strong>₹{totalSpend}</strong>
           </div>
         </div>
       )}
 
-      <div className="filter-bar">
+      <div className="filter-bar filter-bar-4 no-print">
         <div className="form-group">
           <label htmlFor="statusFilter">Status</label>
           <select
@@ -171,6 +218,15 @@ function MyAppointmentsPage() {
                 {opt}
               </option>
             ))}
+          </select>
+        </div>
+
+        <div className="form-group">
+          <label htmlFor="sortBy">Sort Order</label>
+          <select id="sortBy" value={sortBy} onChange={(e) => setSortBy(e.target.value)}>
+            <option value="date-desc">Newest Date First</option>
+            <option value="date-asc">Oldest Date First</option>
+            <option value="fee-desc">Fee: High to Low</option>
           </select>
         </div>
 
@@ -206,9 +262,32 @@ function MyAppointmentsPage() {
         </div>
       </div>
 
-      {actionMessage && (
-        <div className="alert alert-success" role="status">
-          {actionMessage}
+      {pendingCancelNo && (
+        <div className="confirm-banner no-print" role="alertdialog" aria-label="Confirm cancellation">
+          <div>
+            <strong>Cancel appointment {pendingCancelNo}?</strong>
+            <span className="muted small">
+              This will immediately reopen the time slot for other patients.
+            </span>
+          </div>
+          <div className="confirm-actions">
+            <button
+              type="button"
+              className="btn btn-outline btn-sm"
+              onClick={() => setPendingCancelNo('')}
+              disabled={cancelling}
+            >
+              Keep Booking
+            </button>
+            <button
+              type="button"
+              className="btn btn-primary btn-sm"
+              onClick={handleConfirmCancel}
+              disabled={cancelling}
+            >
+              {cancelling ? 'Cancelling…' : 'Yes, Cancel Appointment'}
+            </button>
+          </div>
         </div>
       )}
 
@@ -254,7 +333,9 @@ function MyAppointmentsPage() {
               visitType={appt.visitType}
               status={appt.status}
               fee={appt.fee}
-              onCancel={handleCancel}
+              notes={appt.notes}
+              onCancel={handleRequestCancel}
+              onRebook={() => handleRebook(appt)}
             />
           ))}
         </div>

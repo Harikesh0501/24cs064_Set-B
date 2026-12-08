@@ -1049,11 +1049,411 @@ textarea {
   color: #ffffff;
 }
 
+/* Header actions & Cache Badge */
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.cache-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.75rem;
+  background: #ffffff;
+  border: 1px solid #d4d4d4;
+  border-radius: 999px;
+  padding: 5px 11px;
+  color: var(--ink);
+}
+
+.session-pill {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.73rem;
+  font-weight: 600;
+  padding: 4px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface-muted);
+  color: var(--ink-secondary);
+}
+
+.session-pill.session-warning {
+  background: var(--ink-strong);
+  border-color: var(--ink-strong);
+  color: #ffffff;
+}
+
+/* Doctor Selector Cards & Department Filter */
+.label-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.dept-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.doctor-picker-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.doctor-pick-card {
+  border: 1px solid #d4d4d4;
+  background: #ffffff;
+  color: var(--ink);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  transition: all 0.15s ease;
+}
+
+.doctor-pick-card:hover {
+  border-color: var(--ink-strong);
+}
+
+.doctor-pick-card.selected {
+  background: var(--ink-strong);
+  border-color: var(--ink-strong);
+  color: #ffffff;
+}
+
+.doctor-pick-card.unavailable-card:not(.selected) {
+  background: var(--surface-subtle);
+  border-style: dashed;
+  color: var(--ink-secondary);
+}
+
+.pick-top,
+.pick-bottom {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.pick-top {
+  font-size: 0.88rem;
+}
+
+.pick-fee {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.pick-bottom {
+  font-size: 0.76rem;
+  color: var(--ink-muted);
+}
+
+.doctor-pick-card.selected .pick-bottom {
+  color: #d4d4d4;
+}
+
+.pick-status {
+  text-transform: uppercase;
+  font-weight: 700;
+  font-size: 0.66rem;
+  letter-spacing: 0.04em;
+}
+
+/* Confirmation & Print Slip */
+.confirmation-box {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.confirmation-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.confirmation-actions .btn-outline {
+  background: #ffffff;
+  color: #000000;
+  border-color: #ffffff;
+}
+
+.print-only-header {
+  display: none;
+}
+
+/* AppointmentCard extras */
+.appointment-no-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.copy-mini-btn {
+  border: 1px solid var(--border);
+  background: var(--surface-muted);
+  color: var(--ink-secondary);
+  border-radius: 5px;
+  padding: 1px 6px;
+  font-size: 0.68rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.copy-mini-btn:hover {
+  border-color: var(--ink-strong);
+  color: var(--ink-strong);
+}
+
+.card-notes {
+  margin: 0;
+  font-size: 0.82rem;
+  color: var(--ink-secondary);
+  background: var(--surface-muted);
+  border-left: 2px solid var(--ink-strong);
+  padding: 6px 10px;
+  border-radius: 0 6px 6px 0;
+}
+
+.notes-label {
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.card-actions {
+  gap: 8px;
+}
+
+/* MyAppointments 4-col filter & Cancel confirm */
+.filter-bar-4 {
+  grid-template-columns: repeat(4, 1fr);
+}
+
+.confirm-banner {
+  background: var(--surface);
+  border: 2px solid var(--ink-strong);
+  border-radius: var(--radius);
+  padding: 14px 18px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  box-shadow: var(--shadow-md);
+}
+
+.confirm-banner strong {
+  display: block;
+}
+
+.confirm-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* DoctorPanel Queue Search, Notes & Stepper */
+.queue-controls {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-top: 10px;
+}
+
+.queue-search-input {
+  flex: 1;
+  padding: 8px 12px;
+  border: 1px solid #d4d4d4;
+  border-radius: var(--radius-sm);
+  font-size: 0.86rem;
+  background: #ffffff;
+}
+
+.queue-search-input:focus {
+  outline: none;
+  border-color: var(--ink-strong);
+  box-shadow: 0 0 0 3px var(--ring);
+}
+
+.queue-item-column {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10px;
+}
+
+.queue-main-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.queue-note {
+  margin-top: 4px;
+  font-size: 0.78rem;
+  color: var(--ink-secondary);
+}
+
+.stepper-track {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--border);
+}
+
+.stepper-node {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.7rem;
+  color: var(--ink-muted);
+}
+
+.stepper-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  border: 1.5px solid #a3a3a3;
+  background: #ffffff;
+  flex-shrink: 0;
+}
+
+.stepper-node.done {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.stepper-node.done .stepper-dot {
+  background: var(--ink-strong);
+  border-color: var(--ink-strong);
+}
+
+.stepper-node.current {
+  color: var(--ink-strong);
+  font-weight: 700;
+}
+
+.stepper-node.current .stepper-dot {
+  background: var(--ink-strong);
+  border-color: var(--ink-strong);
+  box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.14);
+}
+
+/* Monochrome Toast Viewport */
+.toast-viewport {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: 360px;
+  width: calc(100vw - 40px);
+}
+
+.toast-item {
+  background: var(--ink-strong);
+  color: #ffffff;
+  border: 1px solid #262626;
+  border-radius: 10px;
+  padding: 11px 14px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.22);
+  font-size: 0.85rem;
+}
+
+.toast-item.toast-error {
+  background: #ffffff;
+  color: var(--ink-strong);
+  border: 2px solid var(--ink-strong);
+}
+
+.toast-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: currentColor;
+  flex-shrink: 0;
+}
+
+.toast-message {
+  flex: 1;
+}
+
+.toast-close {
+  border: none;
+  background: transparent;
+  color: inherit;
+  font-size: 1.1rem;
+  line-height: 1;
+  cursor: pointer;
+  padding: 0 2px;
+}
+
+@media print {
+  .no-print,
+  .toast-viewport {
+    display: none !important;
+  }
+
+  body,
+  .app-shell {
+    background: #ffffff !important;
+    background-image: none !important;
+  }
+
+  .main-content {
+    max-width: 100%;
+    padding: 0;
+  }
+
+  .print-only-header {
+    display: block;
+    border-bottom: 2px solid #000000;
+    margin-bottom: 14px;
+    padding-bottom: 8px;
+  }
+
+  .print-only-header h2,
+  .print-only-header p {
+    margin: 0;
+  }
+
+  .panel-card,
+  .appointment-card,
+  .stat-chip {
+    box-shadow: none !important;
+    border-color: #000000 !important;
+  }
+
+  .booking-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
 @media (max-width: 860px) {
   .auth-shell,
   .booking-grid,
   .doctor-grid,
   .filter-bar,
+  .filter-bar-4,
+  .doctor-picker-grid,
   .form-row {
     grid-template-columns: 1fr;
   }
@@ -1063,7 +1463,8 @@ textarea {
     padding: 26px;
   }
 
-  .slot-pills {
+  .slot-pills,
+  .stepper-track {
     grid-template-columns: repeat(2, 1fr);
   }
 

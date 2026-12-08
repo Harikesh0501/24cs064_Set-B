@@ -2,9 +2,11 @@ import { useState } from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
 import api from '../services/api';
 import { useAuth } from '../context/AuthContext';
+import { useToast } from '../context/ToastContext';
 
 function LoginPage() {
   const { token, role, login } = useAuth();
+  const { showToast } = useToast();
   const navigate = useNavigate();
 
   const [mode, setMode] = useState('login');
@@ -48,6 +50,7 @@ function LoginPage() {
       const { user, token: authToken } = response.data;
 
       login({ user, token: authToken });
+      showToast(`Signed in as ${user.name} (${user.role})`, 'success');
       navigate(user.role === 'doctor' ? '/doctor' : '/book', { replace: true });
     } catch (err) {
       const message =

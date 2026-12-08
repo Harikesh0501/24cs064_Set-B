@@ -1,31 +1,54 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import api from '../services/api';
 import { useAuth } from '../context/AuthContext';
+import { useToast } from '../context/ToastContext';
 import {
   NEXT_STATUS_MAP,
   STATUS_COLOR_MAP,
+  VISIT_PROGRESSION_STEPS,
   formatDateDDMMYYYY,
+  getTodayInputDate,
 } from '../constants/appointment';
 
 function DoctorPanel() {
   const { token, logout } = useAuth();
+  const { showToast } = useToast();
   const navigate = useNavigate();
 
   const [doctors, setDoctors] = useState([]);
   const [appointments, setAppointments] = useState([]);
+  const [cacheMeta, setCacheMeta] = useState({ status: '', latencyMs: null });
   const [queueFilter, setQueueFilter] = useState('All');
-  const [loading, setLoading] = useState(true);
-  const [feedback, setFeedback] = useState('');
-  const [error, setError] = useState('');
+  const [queueSearch, setQueueSearch] = useState('');
+  const [todayOnly, setTodayOnly] = useState(false);
 
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
   const [manualAppointmentId, setManualAppointmentId] = useState('');
+
+  const refreshDoctorsOnly = useCallback(async () => {
+    const start = performance.now();
+    try {
+      const docRes = await api.get('/doctors');
+      const latencyMs = Math.round(performance.now() - start);
+      const cacheStatus = (docRes.headers?.['x-cache'] || '').toUpperCase();
+      setDoctors(docRes.data?.data || []);
+      setCacheMeta({ status: cacheStatus, latencyMs });
+      if (cacheStatus) {
+        showToast(`Roster fetched (X-Cache: ${cacheStatus} · ${latencyMs} ms)`);
+      }
+    } catch (err) {
+      showToast(err.response?.data?.message || 'Unable to refresh doctor roster.', 'error');
+    }
+  }, [showToast]);
 
   useEffect(() => {
     let active = true;
     async function loadDoctorDashboard() {
       setLoading(true);
       setError('');
+      const start = performance.now();
       try {
         const [docRes, apptRes] = await Promise.all([
           api.get('/doctors'),
@@ -34,6 +57,9 @@ function DoctorPanel() {
           }),
         ]);
         if (!active) return;
+        const latencyMs = Math.round(performance.now() - start);
+        const cacheStatus = (docRes.headers?.['x-cache'] || '').toUpperCase();
+        setCacheMeta({ status: cacheStatus, latencyMs });
         setDoctors(docRes.data?.data || []);
         setAppointments(apptRes.data?.data || []);
       } catch (err) {
@@ -55,7 +81,6 @@ function DoctorPanel() {
   }, [token, logout, navigate]);
 
   const handleToggleAvailability = async (doctor) => {
-    setFeedback('');
     setError('');
     try {
       const res = await api.patch(
@@ -66,19 +91,22 @@ function DoctorPanel() {
       const updated = res.data?.data;
       if (updated) {
         setDoctors((prev) => prev.map((d) => (d._id === updated._id ? updated : d)));
-        setFeedback(
-          `${updated.name} set to ${
+        setCacheMeta({ status: 'INVALIDATED', latencyMs: null });
+        showToast(
+          `${updated.name} marked ${
             updated.isAvailable ? 'Available' : 'Unavailable'
-          }. Cache key 'doctors:all' invalidated.`
+          } (cache cleared)`,
+          'success'
         );
       }
     } catch (err) {
-      setError(err.response?.data?.message || 'Failed to update doctor availability.');
+      const msg = err.response?.data?.message || 'Failed to update doctor availability.';
+      setError(msg);
+      showToast(msg, 'error');
     }
   };
 
   const handleAdvanceStatus = async (appointmentId) => {
-    setFeedback('');
     setError('');
     try {
       const res = await api.patch(
@@ -91,12 +119,15 @@ function DoctorPanel() {
         setAppointments((prev) =>
           prev.map((a) => (a._id === updated._id ? updated : a))
         );
-        setFeedback(
-          `Appointment ${updated.appointmentNo} advanced to '${updated.status}'.`
+        showToast(
+          `${updated.appointmentNo} moved to '${updated.status}'`,
+          'success'
         );
       }
     } catch (err) {
-      setError(err.response?.data?.message || 'Unable to advance appointment status.');
+      const msg = err.response?.data?.message || 'Unable to advance appointment status.';
+      setError(msg);
+      showToast(msg, 'error');
     }
   };
 
@@ -107,9 +138,29 @@ function DoctorPanel() {
     setManualAppointmentId('');
   };
 
-  const visibleQueue = appointments.filter(
-    (appt) => queueFilter === 'All' || appt.status === queueFilter
-  );
+  const todayStr = getTodayInputDate();
+  const visibleQueue = appointments.filter((appt) => {
+    const matchesStatus = queueFilter === 'All' || appt.status === queueFilter;
+    const apptDateStr = appt.date ? String(appt.date).slice(0, 10) : '';
+    const matchesToday = !todayOnly || apptDateStr === todayStr;
+    const q = queueSearch.trim().toLowerCase();
+    const matchesSearch =
+      !q ||
+      appt.appointmentNo?.toLowerCase().includes(q) ||
+      appt.patientId?.name?.toLowerCase().includes(q) ||
+      appt.patientId?.phone?.includes(q) ||
+      appt.doctorId?.name?.toLowerCase().includes(q);
+    return matchesStatus && matchesToday && matchesSearch;
+  });
+
+  const bookedCount = appointments.filter((a) => a.status === 'booked').length;
+  const activeCount = appointments.filter(
+    (a) => a.status === 'checked-in' || a.status === 'in-consultation'
+  ).length;
+  const completedCount = appointments.filter((a) => a.status === 'completed').length;
+  const activeRevenue = appointments
+    .filter((a) => a.status !== 'cancelled')
+    .reduce((sum, a) => sum + (Number(a.fee) || 0), 0);
 
   return (
     <section className="page-container">
@@ -122,13 +173,44 @@ function DoctorPanel() {
             booked → checked-in → in-consultation → completed.
           </p>
         </div>
+        <div className="header-actions">
+          {cacheMeta.status && (
+            <span className="cache-badge" title="Doctor list cache header">
+              X-Cache: <strong>{cacheMeta.status}</strong>
+              {cacheMeta.latencyMs !== null && ` · ${cacheMeta.latencyMs}ms`}
+            </span>
+          )}
+          <button
+            type="button"
+            className="btn btn-outline btn-sm"
+            onClick={refreshDoctorsOnly}
+          >
+            Refresh Roster
+          </button>
+        </div>
       </div>
 
-      {feedback && (
-        <div className="alert alert-success" role="status">
-          {feedback}
+      {!loading && (
+        <div className="stats-bar">
+          <div className="stat-chip">
+            <span className="stat-label">Total Queue</span>
+            <strong>{appointments.length}</strong>
+          </div>
+          <div className="stat-chip">
+            <span className="stat-label">Waiting (Booked)</span>
+            <strong>{bookedCount}</strong>
+          </div>
+          <div className="stat-chip">
+            <span className="stat-label">In Clinic / Active</span>
+            <strong>{activeCount}</strong>
+          </div>
+          <div className="stat-chip">
+            <span className="stat-label">Revenue ({completedCount} Done)</span>
+            <strong>₹{activeRevenue}</strong>
+          </div>
         </div>
       )}
+
       {error && (
         <div className="alert alert-error" role="alert">
           {error}
@@ -145,7 +227,7 @@ function DoctorPanel() {
           <div className="panel-card">
             <h2>Doctor Availability</h2>
             <p className="muted small">
-              Toggling updates MongoDB and clears <code>doctors:all</code> cache.
+              Toggling updates MongoDB and clears <code>doctors:all</code> cache. Click Refresh Roster above to observe MISS then HIT.
             </p>
             <div className="stack-list">
               {doctors.map((doc) => (
@@ -195,6 +277,23 @@ function DoctorPanel() {
               </button>
             </form>
 
+            <div className="queue-controls">
+              <input
+                type="text"
+                className="queue-search-input"
+                value={queueSearch}
+                onChange={(e) => setQueueSearch(e.target.value)}
+                placeholder="Search by patient, phone, doctor, or MS ref..."
+              />
+              <button
+                type="button"
+                className={`queue-tab ${todayOnly ? 'active' : ''}`}
+                onClick={() => setTodayOnly((prev) => !prev)}
+              >
+                {todayOnly ? 'Today Only ✓' : 'Today Only'}
+              </button>
+            </div>
+
             <div className="queue-tabs" role="tablist" aria-label="Filter queue by status">
               {['All', 'booked', 'checked-in', 'in-consultation', 'completed', 'cancelled'].map(
                 (tab) => (
@@ -212,45 +311,76 @@ function DoctorPanel() {
 
             <div className="stack-list">
               {visibleQueue.length === 0 ? (
-                <p className="muted small">No appointments match the selected queue status.</p>
+                <p className="muted small">No appointments match the current queue filters.</p>
               ) : (
                 visibleQueue.map((appt) => {
                   const nextStatus = NEXT_STATUS_MAP[appt.status];
                   const badge = STATUS_COLOR_MAP[appt.status] || STATUS_COLOR_MAP.booked;
+                  const currentStepIndex = VISIT_PROGRESSION_STEPS.indexOf(appt.status);
+
                   return (
-                    <div key={appt._id} className="queue-item">
-                      <div>
-                        <div className="queue-top">
-                          <span className="mono">{appt.appointmentNo}</span>
-                          <span
-                            className="status-pill"
-                            style={{
-                              backgroundColor: badge.bg,
-                              color: badge.text,
-                              borderColor: badge.border,
-                              borderStyle: badge.borderStyle || 'solid',
-                            }}
+                    <div key={appt._id} className="queue-item queue-item-column">
+                      <div className="queue-main-row">
+                        <div>
+                          <div className="queue-top">
+                            <span className="mono">{appt.appointmentNo}</span>
+                            <span
+                              className="status-pill"
+                              style={{
+                                backgroundColor: badge.bg,
+                                color: badge.text,
+                                borderColor: badge.border,
+                                borderStyle: badge.borderStyle || 'solid',
+                              }}
+                            >
+                              {appt.status}
+                            </span>
+                            {appt.visitType === 'video' && (
+                              <span className="video-tag">VIDEO</span>
+                            )}
+                          </div>
+                          <div className="muted small">
+                            <strong>{appt.patientId?.name || 'Patient'}</strong>
+                            {appt.patientId?.phone && ` (${appt.patientId.phone})`} ·{' '}
+                            {appt.doctorId?.name || 'Doctor'} · {formatDateDDMMYYYY(appt.date)} @{' '}
+                            {appt.timeSlot} · ₹{appt.fee}
+                          </div>
+                          {appt.notes && (
+                            <div className="queue-note">Note: {appt.notes}</div>
+                          )}
+                        </div>
+
+                        {nextStatus ? (
+                          <button
+                            type="button"
+                            className="btn btn-primary btn-sm"
+                            onClick={() => handleAdvanceStatus(appt._id)}
                           >
-                            {appt.status}
-                          </span>
-                        </div>
-                        <div className="muted small">
-                          <strong>{appt.patientId?.name || 'Patient'}</strong> ·{' '}
-                          {appt.doctorId?.name || 'Doctor'} · {formatDateDDMMYYYY(appt.date)} @{' '}
-                          {appt.timeSlot}
-                        </div>
+                            Move to {nextStatus} →
+                          </button>
+                        ) : (
+                          <span className="muted small">Finalized</span>
+                        )}
                       </div>
 
-                      {nextStatus ? (
-                        <button
-                          type="button"
-                          className="btn btn-primary btn-sm"
-                          onClick={() => handleAdvanceStatus(appt._id)}
-                        >
-                          Move to {nextStatus} →
-                        </button>
-                      ) : (
-                        <span className="muted small">Finalized</span>
+                      {appt.status !== 'cancelled' && (
+                        <div className="stepper-track" aria-label="Visit progress">
+                          {VISIT_PROGRESSION_STEPS.map((step, idx) => {
+                            const isDone = idx < currentStepIndex;
+                            const isCurrent = idx === currentStepIndex;
+                            return (
+                              <div
+                                key={step}
+                                className={`stepper-node ${isDone ? 'done' : ''} ${
+                                  isCurrent ? 'current' : ''
+                                }`}
+                              >
+                                <span className="stepper-dot" />
+                                <span className="stepper-label">{step}</span>
+                              </div>
+                            );
+                          })}
+                        </div>
                       )}
                     </div>
                   );

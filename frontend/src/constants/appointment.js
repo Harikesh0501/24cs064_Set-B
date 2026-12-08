@@ -20,6 +20,13 @@ export const STATUS_FILTER_OPTIONS = [
 
 export const VISIT_TYPE_FILTER_OPTIONS = ['All', 'in-person', 'video'];
 
+export const VISIT_PROGRESSION_STEPS = [
+  'booked',
+  'checked-in',
+  'in-consultation',
+  'completed',
+];
+
 export const NEXT_STATUS_MAP = {
   booked: 'checked-in',
   'checked-in': 'in-consultation',
@@ -87,4 +94,33 @@ export function getTodayInputDate() {
   const m = String(now.getMonth() + 1).padStart(2, '0');
   const d = String(now.getDate()).padStart(2, '0');
   return `${y}-${m}-${d}`;
+}
+
+export function getTokenRemainingSeconds(token) {
+  if (!token || typeof token !== 'string') return null;
+  try {
+    const parts = token.split('.');
+    if (parts.length !== 3) return null;
+    const base64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
+    const jsonPayload = decodeURIComponent(
+      atob(base64)
+        .split('')
+        .map((c) => `%${(`00${c.charCodeAt(0).toString(16)}`).slice(-2)}`)
+        .join('')
+    );
+    const decoded = JSON.parse(jsonPayload);
+    if (!decoded.exp) return null;
+    return Math.max(0, Math.floor(decoded.exp - Date.now() / 1000));
+  } catch {
+    return null;
+  }
+}
+
+export function formatRemainingTime(seconds) {
+  if (seconds === null || seconds === undefined) return '';
+  if (seconds <= 0) return 'Expired';
+  const mins = Math.floor(seconds / 60);
+  const secs = seconds % 60;
+  if (mins >= 1) return `${mins}m ${String(secs).padStart(2, '0')}s`;
+  return `${secs}s`;
 }

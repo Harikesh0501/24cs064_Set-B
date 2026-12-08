@@ -603,7 +603,7 @@ Measured directly from `vite build` (`frontend/`):
 | Build Variant | Main JS Bundle Filename | Main JS Size (Raw / Gzip) | Separate `DoctorPanel` Chunk |
 | :--- | :--- | :--- | :--- |
 | **Before `React.lazy`** (eager import) | `dist/assets/index-DBBnrm7I.js` | `267.26 kB` / `87.31 kB` | None |
-| **After `React.lazy + Suspense`** | `dist/assets/index-0k0r-ICC.js` | `259.60 kB` / `86.08 kB` | `dist/assets/DoctorPanel-CRyX1MaU.js` (`9.03 kB` / `2.83 kB` gzip) |
+| **After `React.lazy + Suspense`** | `dist/assets/index-4JGTfu52.js` | `259.50 kB` / `86.06 kB` | `dist/assets/DoctorPanel-ndc6V172.js` (`9.28 kB` / `2.89 kB` gzip) |
 
 Splitting `DoctorPanel` with `React.lazy` + `Suspense` moves the doctor-only dashboard out of the initial bundle so patients downloading `/` or `/book` never fetch doctor panel code until `/doctor` is opened.
 

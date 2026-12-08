@@ -4,12 +4,27 @@ import api from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import {
-  NEXT_STATUS_MAP,
   STATUS_COLOR_MAP,
   VISIT_PROGRESSION_STEPS,
   formatDateDDMMYYYY,
   getTodayInputDate,
 } from '../constants/appointment';
+
+const ACTION_BUTTON_LABELS = {
+  booked: 'Check In →',
+  'checked-in': 'Start Consultation →',
+  'in-consultation': 'Complete Visit ✓',
+};
+
+const ACTION_FILTERS = [
+  { key: 'actionable', label: 'Needs Action' },
+  { key: 'booked', label: 'Check-In' },
+  { key: 'checked-in', label: 'Waiting Consult' },
+  { key: 'in-consultation', label: 'In Consult' },
+  { key: 'completed', label: 'Completed' },
+  { key: 'cancelled', label: 'Cancelled' },
+  { key: 'All', label: 'All' },
+];
 
 function DoctorPanel() {
   const { token, logout } = useAuth();
@@ -123,7 +138,14 @@ function DoctorPanel() {
 
   const todayStr = getTodayInputDate();
   const visibleQueue = appointments.filter((appt) => {
-    const matchesStatus = queueFilter === 'All' || appt.status === queueFilter;
+    const matchesStatus =
+      queueFilter === 'All'
+        ? true
+        : queueFilter === 'actionable'
+        ? appt.status === 'booked' ||
+          appt.status === 'checked-in' ||
+          appt.status === 'in-consultation'
+        : appt.status === queueFilter;
     const apptDateStr = appt.date ? String(appt.date).slice(0, 10) : '';
     const matchesToday = !todayOnly || apptDateStr === todayStr;
     const q = queueSearch.trim().toLowerCase();
@@ -146,41 +168,34 @@ function DoctorPanel() {
     .reduce((sum, a) => sum + (Number(a.fee) || 0), 0);
 
   return (
-    <section className="page-container">
-      <div className="page-header">
+    <section className="page-container doctor-compact-page">
+      <div className="page-header doctor-compact-header">
         <div>
           <span className="eyebrow">Clinic Operations</span>
           <h1>Doctor Panel — Status & Availability</h1>
-          <p className="muted">
-            Manage specialist availability and progress patient visits sequentially through consultation stages.
-          </p>
         </div>
         <div className="header-actions">
-          <button
-            type="button"
-            className="btn btn-outline"
-            onClick={refreshDoctorsOnly}
-          >
+          <button type="button" className="btn btn-outline btn-sm" onClick={refreshDoctorsOnly}>
             Refresh Roster
           </button>
         </div>
       </div>
 
       {!loading && (
-        <div className="stats-bar">
-          <div className="stat-chip">
+        <div className="stats-bar stats-bar-compact">
+          <div className="stat-chip stat-chip-compact">
             <span className="stat-label">Total Queue</span>
             <strong>{appointments.length}</strong>
           </div>
-          <div className="stat-chip">
-            <span className="stat-label">Waiting (Booked)</span>
+          <div className="stat-chip stat-chip-compact">
+            <span className="stat-label">To Check-In</span>
             <strong>{bookedCount}</strong>
           </div>
-          <div className="stat-chip">
-            <span className="stat-label">In Clinic / Active</span>
+          <div className="stat-chip stat-chip-compact">
+            <span className="stat-label">In Clinic</span>
             <strong>{activeCount}</strong>
           </div>
-          <div className="stat-chip">
+          <div className="stat-chip stat-chip-compact">
             <span className="stat-label">Revenue ({completedCount} Done)</span>
             <strong>₹{activeRevenue}</strong>
           </div>
@@ -199,68 +214,57 @@ function DoctorPanel() {
           <span>Loading doctor roster and clinic queue…</span>
         </div>
       ) : (
-        <div className="doctor-grid">
-          <div className="panel-card doctor-sidebar-card">
+        <div className="doctor-grid doctor-grid-compact">
+          <aside className="panel-card doctor-sidebar-compact">
             <div className="section-head">
               <h2>Doctor Availability</h2>
-              <p className="muted small">
-                Toggle specialist availability for patient booking.
-              </p>
+              <p className="muted small">Click status to toggle availability.</p>
             </div>
-            <div className="roster-list">
+            <div className="roster-list-compact">
               {doctors.map((doc) => (
-                <div key={doc._id} className="doctor-row">
+                <div key={doc._id} className="doctor-row-compact">
                   <div className="doctor-row-info">
                     <strong>{doc.name}</strong>
-                    <div className="muted small">
+                    <span className="muted small">
                       {doc.specialization} · ₹{doc.consultationFee}
-                    </div>
-                  </div>
-                  <div className="row-actions">
-                    <span
-                      className={`availability-dot ${
-                        doc.isAvailable ? 'available' : 'unavailable'
-                      }`}
-                    >
-                      {doc.isAvailable ? 'Available' : 'Unavailable'}
                     </span>
-                    <button
-                      type="button"
-                      className="btn btn-outline btn-sm"
-                      onClick={() => handleToggleAvailability(doc)}
-                    >
-                      Toggle
-                    </button>
                   </div>
+                  <button
+                    type="button"
+                    className={`roster-toggle-pill ${
+                      doc.isAvailable ? 'available' : 'unavailable'
+                    }`}
+                    onClick={() => handleToggleAvailability(doc)}
+                    title="Click to toggle doctor availability"
+                  >
+                    {doc.isAvailable ? 'Available' : 'Unavailable'}
+                  </button>
                 </div>
               ))}
             </div>
 
             <div className="manual-advance-box">
-              <h3>Quick Update by ID</h3>
-              <p className="muted small">
-                Advance an appointment directly using its MongoDB ID.
-              </p>
+              <h3>Advance by Appointment ID</h3>
               <form onSubmit={handleManualSubmit} className="inline-form">
                 <input
                   type="text"
                   value={manualAppointmentId}
                   onChange={(e) => setManualAppointmentId(e.target.value)}
-                  placeholder="Paste Appointment ID..."
+                  placeholder="Paste ObjectId..."
                 />
                 <button type="submit" className="btn btn-primary btn-sm">
                   Advance
                 </button>
               </form>
             </div>
-          </div>
+          </aside>
 
-          <div className="panel-card">
+          <div className="panel-card doctor-queue-panel">
             <div className="queue-header-bar">
               <div>
-                <h2>Appointment Status Queue</h2>
+                <h2>Patient Visit Queue</h2>
                 <p className="muted small">
-                  Move patients forward one step at a time: booked → checked-in → in-consultation → completed.
+                  Filter by action needed and advance visits one step at a time.
                 </p>
               </div>
               <span className="muted small">
@@ -269,53 +273,51 @@ function DoctorPanel() {
               </span>
             </div>
 
-            <div className="queue-toolbar">
+            <div className="queue-toolbar queue-toolbar-compact">
               <div className="queue-controls">
                 <input
                   type="text"
                   className="queue-search-input"
                   value={queueSearch}
                   onChange={(e) => setQueueSearch(e.target.value)}
-                  placeholder="Search patient name, phone, doctor, or MS ref..."
+                  placeholder="Search patient, phone, doctor, or MS ref..."
                 />
                 <button
                   type="button"
                   className={`queue-tab ${todayOnly ? 'active' : ''}`}
                   onClick={() => setTodayOnly((prev) => !prev)}
                 >
-                  {todayOnly ? 'Today Only ✓' : 'Today Only'}
+                  {todayOnly ? 'Today ✓' : 'Today'}
                 </button>
               </div>
 
-              <div className="queue-tabs" role="tablist" aria-label="Filter queue by status">
-                {['All', 'booked', 'checked-in', 'in-consultation', 'completed', 'cancelled'].map(
-                  (tab) => (
-                    <button
-                      key={tab}
-                      type="button"
-                      className={`queue-tab ${queueFilter === tab ? 'active' : ''}`}
-                      onClick={() => setQueueFilter(tab)}
-                    >
-                      {tab}
-                    </button>
-                  )
-                )}
+              <div className="queue-tabs" role="tablist" aria-label="Filter queue by action">
+                {ACTION_FILTERS.map((tab) => (
+                  <button
+                    key={tab.key}
+                    type="button"
+                    className={`queue-tab ${queueFilter === tab.key ? 'active' : ''}`}
+                    onClick={() => setQueueFilter(tab.key)}
+                  >
+                    {tab.label}
+                  </button>
+                ))}
               </div>
             </div>
 
-            <div className="queue-list">
+            <div className="queue-grid-2col">
               {visibleQueue.length === 0 ? (
-                <div className="empty-queue-box">
-                  <p className="muted">No appointments match the selected filters.</p>
+                <div className="empty-queue-box queue-span-full">
+                  <p className="muted">No appointments match the selected action filter.</p>
                 </div>
               ) : (
                 visibleQueue.map((appt) => {
-                  const nextStatus = NEXT_STATUS_MAP[appt.status];
+                  const actionLabel = ACTION_BUTTON_LABELS[appt.status];
                   const badge = STATUS_COLOR_MAP[appt.status] || STATUS_COLOR_MAP.booked;
                   const currentStepIndex = VISIT_PROGRESSION_STEPS.indexOf(appt.status);
 
                   return (
-                    <article key={appt._id} className="queue-card">
+                    <article key={appt._id} className="queue-card-compact">
                       <div className="queue-card-head">
                         <div className="queue-top">
                           <span className="mono">{appt.appointmentNo}</span>
@@ -335,20 +337,20 @@ function DoctorPanel() {
                           )}
                         </div>
 
-                        {nextStatus ? (
+                        {actionLabel ? (
                           <button
                             type="button"
                             className="btn btn-primary btn-sm"
                             onClick={() => handleAdvanceStatus(appt._id)}
                           >
-                            Move to {nextStatus} →
+                            {actionLabel}
                           </button>
                         ) : (
                           <span className="finalized-badge">Finalized</span>
                         )}
                       </div>
 
-                      <div className="queue-meta-grid">
+                      <div className="queue-meta-2x2">
                         <div className="meta-item">
                           <span className="meta-label">Patient</span>
                           <span className="meta-value">
@@ -358,9 +360,7 @@ function DoctorPanel() {
                         </div>
                         <div className="meta-item">
                           <span className="meta-label">Doctor</span>
-                          <span className="meta-value">
-                            {appt.doctorId?.name || 'Doctor'}
-                          </span>
+                          <span className="meta-value">{appt.doctorId?.name || 'Doctor'}</span>
                         </div>
                         <div className="meta-item">
                           <span className="meta-label">Schedule</span>
@@ -381,7 +381,7 @@ function DoctorPanel() {
                       )}
 
                       {appt.status !== 'cancelled' && (
-                        <div className="stepper-track" aria-label="Visit progress">
+                        <div className="stepper-track stepper-compact" aria-label="Visit progress">
                           {VISIT_PROGRESSION_STEPS.map((step, idx) => {
                             const isDone = idx < currentStepIndex;
                             const isCurrent = idx === currentStepIndex;

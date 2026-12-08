@@ -1061,63 +1061,114 @@ input:-webkit-autofill:focus {
   border-top: 1px solid var(--border);
 }
 
-/* Doctor Panel */
-.doctor-grid {
+/* Doctor Panel (Compact Action-Driven Zero-Scroll Workspace) */
+.doctor-compact-page {
+  gap: 16px;
+}
+
+.doctor-compact-header {
+  padding-bottom: 12px;
+}
+
+.stats-bar-compact {
+  gap: 10px;
+}
+
+.stat-chip-compact {
+  padding: 10px 14px;
+}
+
+.doctor-grid-compact {
   display: grid;
-  grid-template-columns: 0.88fr 1.62fr;
-  gap: 28px;
+  grid-template-columns: 350px 1fr;
+  gap: 20px;
   align-items: start;
 }
 
-.doctor-sidebar-card {
+.doctor-sidebar-compact {
+  padding: 20px;
   display: flex;
   flex-direction: column;
-  gap: 24px;
+  gap: 18px;
+}
+
+.doctor-queue-panel {
+  padding: 20px 22px;
 }
 
 .section-head h2,
 .queue-header-bar h2 {
-  margin: 0 0 4px;
+  margin: 0 0 2px;
 }
 
-.roster-list {
+.roster-list-compact {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 10px;
 }
 
-.doctor-row {
+.doctor-row-compact {
   border: 1px solid var(--border);
   background: var(--surface-muted);
-  border-radius: 10px;
-  padding: 16px 18px;
+  border-radius: 9px;
+  padding: 10px 12px;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 14px;
-  flex-wrap: wrap;
+  gap: 10px;
 }
 
 .doctor-row-info {
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 2px;
+  min-width: 0;
 }
 
-.row-actions {
-  display: flex;
-  align-items: center;
-  gap: 10px;
+.roster-toggle-pill {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: all 0.15s ease;
+}
+
+.roster-toggle-pill.available {
+  background: var(--ink-strong);
+  border-color: var(--ink-strong);
+  color: #ffffff;
+}
+
+.roster-toggle-pill.available:hover {
+  background: #262626;
+}
+
+.roster-toggle-pill.unavailable {
+  background: #ffffff;
+  border-style: dashed;
+  border-color: #737373;
+  color: var(--ink-secondary);
+}
+
+.roster-toggle-pill.unavailable:hover {
+  border-color: var(--ink-strong);
+  color: var(--ink-strong);
 }
 
 .manual-advance-box {
-  padding-top: 20px;
+  padding-top: 14px;
   border-top: 1px solid var(--border);
 }
 
 .manual-advance-box h3 {
   margin: 0 0 4px;
-  font-size: 1rem;
+  font-size: 0.92rem;
 }
 
 .queue-header-bar {
@@ -1126,34 +1177,40 @@ input:-webkit-autofill:focus {
   align-items: flex-end;
   gap: 12px;
   flex-wrap: wrap;
-  margin-bottom: 18px;
+  margin-bottom: 12px;
 }
 
-.queue-toolbar {
+.queue-toolbar-compact {
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  padding: 16px;
+  gap: 10px;
+  padding: 12px 14px;
   background: var(--surface-muted);
   border: 1px solid var(--border);
   border-radius: 10px;
-  margin-bottom: 22px;
+  margin-bottom: 16px;
 }
 
-.queue-list {
-  display: flex;
-  flex-direction: column;
-  gap: 18px;
+.queue-grid-2col {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  align-items: stretch;
 }
 
-.queue-card {
+.queue-span-full {
+  grid-column: 1 / -1;
+}
+
+.queue-card-compact {
+  height: 100%;
   border: 1px solid var(--border);
   background: #ffffff;
   border-radius: var(--radius);
-  padding: 20px 22px;
+  padding: 15px 16px;
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 11px;
   box-shadow: var(--shadow-sm);
 }
 
@@ -1161,29 +1218,34 @@ input:-webkit-autofill:focus {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 12px;
+  gap: 8px;
   flex-wrap: wrap;
 }
 
 .queue-top {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   flex-wrap: wrap;
 }
 
-.queue-meta-grid {
+.queue-meta-2x2 {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 14px;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px 12px;
   background: var(--surface-muted);
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
-  padding: 13px 16px;
+  padding: 10px 12px;
+}
+
+.stepper-compact {
+  margin-top: auto;
+  padding-top: 9px;
 }
 
 .finalized-badge {
-  font-size: 0.78rem;
+  font-size: 0.74rem;
   font-weight: 600;
   color: var(--ink-muted);
   padding: 4px 10px;
@@ -1201,8 +1263,8 @@ input:-webkit-autofill:focus {
 
 .inline-form {
   display: flex;
-  gap: 10px;
-  margin-top: 12px;
+  gap: 8px;
+  margin-top: 10px;
 }
 
 .inline-form .btn {
@@ -1572,6 +1634,13 @@ input:-webkit-autofill:focus {
   }
 
   .booking-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 1080px) {
+  .doctor-grid-compact,
+  .queue-grid-2col {
     grid-template-columns: 1fr;
   }
 }

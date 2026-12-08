@@ -22,6 +22,14 @@ const userSchema = new mongoose.Schema(
       type: String,
       required: [true, 'Password is required'],
       minlength: [6, 'Password must be at least 6 characters'],
+      validate: {
+        validator(value) {
+          if (!this.isModified('password')) return true;
+          return /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{6,}$/.test(value);
+        },
+        message:
+          'Password must be at least 6 characters and include uppercase, lowercase, a number, and a special character.',
+      },
       select: false,
     },
     phone: {

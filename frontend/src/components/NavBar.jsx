@@ -45,7 +45,7 @@ function NavBar() {
 
   return (
     <header className="navbar no-print">
-      <div className="navbar-inner">
+      <div className={`navbar-inner ${!token ? 'navbar-inner-full' : ''}`}>
         <Link
           to={token ? (role === 'doctor' ? '/doctor' : '/my-appointments') : '/'}
           className="brand"
@@ -61,13 +61,9 @@ function NavBar() {
           </span>
         </Link>
 
-        <nav className="nav-links" aria-label="Primary Navigation">
-          {!token ? (
-            <NavLink to="/" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>
-              Sign In
-            </NavLink>
-          ) : (
-            <>
+        {token && (
+          <>
+            <nav className="nav-links" aria-label="Primary Navigation">
               <NavLink
                 to="/book"
                 className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}
@@ -88,31 +84,29 @@ function NavBar() {
                   Doctor Panel
                 </NavLink>
               )}
-            </>
-          )}
-        </nav>
+            </nav>
 
-        {token && (
-          <div className="nav-user">
-            {secondsLeft !== null && (
-              <span
-                className={`session-pill ${secondsLeft < 300 ? 'session-warning' : ''}`}
-                title="JWT session time remaining (1h validity)"
-              >
-                JWT {formatRemainingTime(secondsLeft)}
-              </span>
-            )}
-            <div className="user-pill">
-              <span className="user-avatar" aria-hidden="true">
-                {initials}
-              </span>
-              <span className="user-name">{user?.name || 'User'}</span>
-              <span className="user-role">{role}</span>
+            <div className="nav-user">
+              {secondsLeft !== null && (
+                <span
+                  className={`session-pill ${secondsLeft < 300 ? 'session-warning' : ''}`}
+                  title="JWT session time remaining (1h validity)"
+                >
+                  JWT {formatRemainingTime(secondsLeft)}
+                </span>
+              )}
+              <div className="user-pill">
+                <span className="user-avatar" aria-hidden="true">
+                  {initials}
+                </span>
+                <span className="user-name">{user?.name || 'User'}</span>
+                <span className="user-role">{role}</span>
+              </div>
+              <button type="button" onClick={handleLogout} className="btn btn-outline btn-sm">
+                Logout
+              </button>
             </div>
-            <button type="button" onClick={handleLogout} className="btn btn-outline btn-sm">
-              Logout
-            </button>
-          </div>
+          </>
         )}
       </div>
     </header>

@@ -60,27 +60,16 @@ textarea {
   padding: 32px 20px 56px;
 }
 
-.app-footer {
-  background: var(--surface);
-  border-top: 1px solid var(--border);
-  padding: 14px 20px;
-  font-size: 0.8rem;
-  color: var(--ink-muted);
-}
-
-.footer-inner {
-  max-width: 1140px;
-  margin: 0 auto;
+.main-content-full {
+  flex: 1;
+  width: 100%;
   display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
-  flex-wrap: wrap;
+  flex-direction: column;
 }
 
 /* Navbar */
 .navbar {
-  background: rgba(255, 255, 255, 0.94);
+  background: rgba(255, 255, 255, 0.96);
   backdrop-filter: blur(10px);
   border-bottom: 1px solid var(--border);
   position: sticky;
@@ -97,6 +86,11 @@ textarea {
   justify-content: space-between;
   gap: 16px;
   flex-wrap: wrap;
+}
+
+.navbar-inner-full {
+  max-width: 100%;
+  padding: 12px 28px;
 }
 
 .brand {
@@ -212,23 +206,25 @@ textarea {
   color: var(--ink-secondary);
 }
 
-/* Auth Page */
+/* Auth Page - Full Viewport Split */
 .auth-shell {
+  flex: 1;
+  width: 100%;
+  min-height: calc(100vh - 57px);
   display: grid;
-  grid-template-columns: 1.12fr 0.88fr;
-  gap: 28px;
+  grid-template-columns: 1.2fr 0.8fr;
+  gap: 0;
   align-items: stretch;
-  padding: 20px 0;
+  background: var(--surface);
 }
 
 .auth-carousel-panel {
   position: relative;
   overflow: hidden;
-  border-radius: var(--radius-lg);
+  border-radius: 0;
   background: var(--ink-strong);
-  border: 1px solid #262626;
-  min-height: 540px;
-  box-shadow: var(--shadow-md);
+  border-right: 1px solid #262626;
+  min-height: calc(100vh - 57px);
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -240,7 +236,7 @@ textarea {
   display: flex;
   width: 100%;
   height: 100%;
-  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .carousel-slide {
@@ -261,9 +257,9 @@ textarea {
   inset: 0;
   background: linear-gradient(
     to bottom,
-    rgba(0, 0, 0, 0.55) 0%,
-    rgba(0, 0, 0, 0.12) 40%,
-    rgba(0, 0, 0, 0.86) 100%
+    rgba(0, 0, 0, 0.5) 0%,
+    rgba(0, 0, 0, 0.1) 42%,
+    rgba(0, 0, 0, 0.88) 100%
   );
   pointer-events: none;
 }
@@ -271,54 +267,25 @@ textarea {
 .carousel-top-bar {
   position: relative;
   z-index: 2;
-  padding: 24px 26px 0;
+  padding: 28px 34px 0;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
-
-.carousel-nav-btns {
-  display: flex;
-  gap: 6px;
-}
-
-.carousel-arrow-btn {
-  width: 32px;
-  height: 32px;
-  border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.35);
-  background: rgba(10, 10, 10, 0.65);
-  backdrop-filter: blur(6px);
-  color: #ffffff;
-  font-size: 1.2rem;
-  line-height: 1;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  transition: background-color 0.15s ease, border-color 0.15s ease;
-}
-
-.carousel-arrow-btn:hover {
-  background: #ffffff;
-  color: #000000;
-  border-color: #ffffff;
+  justify-content: flex-start;
 }
 
 .carousel-caption-block {
   position: relative;
   z-index: 2;
-  padding: 26px;
+  padding: 36px 38px;
   color: #ffffff;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 10px;
 }
 
 .carousel-step-tag {
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: 0.72rem;
+  font-size: 0.76rem;
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -327,32 +294,33 @@ textarea {
 
 .carousel-caption-block h1 {
   margin: 0;
-  font-size: 1.7rem;
-  line-height: 1.2;
+  font-size: 2.05rem;
+  line-height: 1.18;
   letter-spacing: -0.025em;
   color: #ffffff;
+  max-width: 24ch;
 }
 
 .carousel-caption {
   margin: 0;
-  font-size: 0.9rem;
+  font-size: 0.96rem;
   color: #e5e5e5;
-  max-width: 48ch;
+  max-width: 52ch;
 }
 
 .carousel-indicators {
   display: flex;
   gap: 8px;
-  margin-top: 8px;
+  margin-top: 10px;
 }
 
 .carousel-bar {
   flex: 1;
-  max-width: 48px;
+  max-width: 56px;
   height: 4px;
   border: none;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.32);
+  background: rgba(255, 255, 255, 0.34);
   cursor: pointer;
   padding: 0;
   transition: background-color 0.2s ease, transform 0.2s ease;
@@ -368,25 +336,61 @@ textarea {
   align-items: center;
   gap: 8px;
   width: fit-content;
-  border: 1px solid rgba(255, 255, 255, 0.3);
+  border: 1px solid rgba(255, 255, 255, 0.32);
   background: rgba(10, 10, 10, 0.72);
   backdrop-filter: blur(6px);
   color: #ffffff;
   border-radius: 999px;
-  padding: 5px 12px;
-  font-size: 0.72rem;
+  padding: 6px 14px;
+  font-size: 0.74rem;
   font-weight: 600;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
+}
+
+.auth-form-pane {
+  background: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 36px 40px;
 }
 
 .auth-card {
   width: 100%;
+  max-width: 440px;
   background: var(--surface);
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  padding: 0;
+}
+
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus {
+  -webkit-box-shadow: 0 0 0 1000px #ffffff inset;
+  -webkit-text-fill-color: #0a0a0a;
+  transition: background-color 5000s ease-in-out 0s;
+}
+
+.password-rules {
+  list-style: none;
+  margin: 6px 0 0;
+  padding: 10px 12px;
+  background: var(--surface-muted);
   border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-md);
-  padding: 30px;
+  border-radius: var(--radius-sm);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 5px 10px;
+  font-size: 0.75rem;
+  color: var(--ink-muted);
+}
+
+.password-rules li.rule-met {
+  color: var(--ink-strong);
+  font-weight: 700;
 }
 
 .auth-header h2 {
@@ -1547,8 +1551,22 @@ textarea {
     grid-template-columns: 1fr;
   }
 
+  .auth-shell {
+    min-height: auto;
+  }
+
   .auth-carousel-panel {
-    min-height: 360px;
+    min-height: 320px;
+    border-right: none;
+    border-bottom: 1px solid #262626;
+  }
+
+  .auth-form-pane {
+    padding: 28px 20px;
+  }
+
+  .password-rules {
+    grid-template-columns: 1fr;
   }
 
   .slot-pills,

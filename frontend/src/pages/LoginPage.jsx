@@ -35,6 +35,16 @@ const CLINIC_SLIDES = [
   },
 ];
 
+function evaluatePasswordRules(pwd) {
+  return {
+    minLength: pwd.length >= 6,
+    hasUpper: /[A-Z]/.test(pwd),
+    hasLower: /[a-z]/.test(pwd),
+    hasNumber: /\d/.test(pwd),
+    hasSpecial: /[^A-Za-z0-9]/.test(pwd),
+  };
+}
+
 function LoginPage() {
   const { token, role, login } = useAuth();
   const { showToast } = useToast();
@@ -50,19 +60,25 @@ function LoginPage() {
   const [error, setError] = useState('');
 
   const [activeSlide, setActiveSlide] = useState(0);
-  const [isPaused, setIsPaused] = useState(false);
 
   useEffect(() => {
-    if (isPaused) return undefined;
     const interval = window.setInterval(() => {
       setActiveSlide((prev) => (prev + 1) % CLINIC_SLIDES.length);
     }, 3500);
     return () => window.clearInterval(interval);
-  }, [isPaused]);
+  }, []);
 
   if (token) {
     return <Navigate to={role === 'doctor' ? '/doctor' : '/my-appointments'} replace />;
   }
+
+  const passwordRules = evaluatePasswordRules(password);
+  const isPasswordStrong =
+    passwordRules.minLength &&
+    passwordRules.hasUpper &&
+    passwordRules.hasLower &&
+    passwordRules.hasNumber &&
+    passwordRules.hasSpecial;
 
   const switchMode = (nextMode) => {
     setMode(nextMode);
@@ -76,17 +92,18 @@ function LoginPage() {
     setError('');
   };
 
-  const goPrevSlide = () => {
-    setActiveSlide((prev) => (prev - 1 + CLINIC_SLIDES.length) % CLINIC_SLIDES.length);
-  };
-
-  const goNextSlide = () => {
-    setActiveSlide((prev) => (prev + 1) % CLINIC_SLIDES.length);
-  };
-
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
+
+    if (mode === 'register' && !isPasswordStrong) {
+      const msg =
+        'Password must be at least 6 characters and include uppercase, lowercase, a number, and a special character.';
+      setError(msg);
+      showToast(msg, 'error');
+      return;
+    }
+
     setSubmitting(true);
 
     try {
@@ -116,11 +133,7 @@ function LoginPage() {
 
   return (
     <section className="auth-shell">
-      <div
-        className="auth-carousel-panel"
-        onMouseEnter={() => setIsPaused(true)}
-        onMouseLeave={() => setIsPaused(false)}
-      >
+      <div className="auth-carousel-panel">
         <div
           className="carousel-track"
           style={{ transform: `translateX(-${activeSlide * 100}%)` }}
@@ -141,24 +154,6 @@ function LoginPage() {
 
         <div className="carousel-top-bar">
           <span className="showcase-badge">MediSlot · Clinical Scheduling</span>
-          <div className="carousel-nav-btns">
-            <button
-              type="button"
-              className="carousel-arrow-btn"
-              onClick={goPrevSlide}
-              aria-label="Previous clinic slide"
-            >
-              ‹
-            </button>
-            <button
-              type="button"
-              className="carousel-arrow-btn"
-              onClick={goNextSlide}
-              aria-label="Next clinic slide"
-            >
-              ›
-            </button>
-          </div>
         </div>
 
         <div className="carousel-caption-block">
@@ -173,7 +168,7 @@ function LoginPage() {
                 type="button"
                 role="tab"
                 aria-selected={idx === activeSlide}
-                aria-label={`View slide ${idx + 1}: ${slide.title}`}
+                aria-label={`Slide ${idx + 1}: ${slide.title}`}
                 className={`carousel-bar ${idx === activeSlide ? 'active' : ''}`}
                 onClick={() => setActiveSlide(idx)}
               />
@@ -182,138 +177,168 @@ function LoginPage() {
         </div>
       </div>
 
-      <div className="auth-card">
-        <div className="auth-header">
-          <span className="eyebrow">Patient & Doctor Access</span>
-          <h2>{mode === 'login' ? 'Sign in to MediSlot' : 'Create Patient Account'}</h2>
-          <p className="muted small">
-            {mode === 'login'
-              ? 'Access your appointment dashboard or doctor clinic panel.'
-              : 'Register once to book appointments and manage upcoming visits.'}
-          </p>
-        </div>
-
-        <div className="tab-switch" role="tablist">
-          <button
-            type="button"
-            role="tab"
-            aria-selected={mode === 'login'}
-            className={`tab-btn ${mode === 'login' ? 'active' : ''}`}
-            onClick={() => switchMode('login')}
-          >
-            Sign In
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={mode === 'register'}
-            className={`tab-btn ${mode === 'register' ? 'active' : ''}`}
-            onClick={() => switchMode('register')}
-          >
-            Register Patient
-          </button>
-        </div>
-
-        {error && (
-          <div className="alert alert-error" role="alert">
-            {error}
+      <div className="auth-form-pane">
+        <div className="auth-card">
+          <div className="auth-header">
+            <span className="eyebrow">Patient & Doctor Access</span>
+            <h2>{mode === 'login' ? 'Sign in to MediSlot' : 'Create Patient Account'}</h2>
+            <p className="muted small">
+              {mode === 'login'
+                ? 'Access your appointment dashboard or doctor clinic panel.'
+                : 'Register once to book appointments and manage upcoming visits.'}
+            </p>
           </div>
-        )}
 
-        <form onSubmit={handleSubmit} className="form-stack">
-          {mode === 'register' && (
-            <div className="form-group">
-              <label htmlFor="name">Full Name</label>
-              <input
-                id="name"
-                type="text"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                placeholder="e.g., Harikesh Patel"
-                required
-                minLength={2}
-              />
+          <div className="tab-switch" role="tablist">
+            <button
+              type="button"
+              role="tab"
+              aria-selected={mode === 'login'}
+              className={`tab-btn ${mode === 'login' ? 'active' : ''}`}
+              onClick={() => switchMode('login')}
+            >
+              Sign In
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={mode === 'register'}
+              className={`tab-btn ${mode === 'register' ? 'active' : ''}`}
+              onClick={() => switchMode('register')}
+            >
+              Register Patient
+            </button>
+          </div>
+
+          {error && (
+            <div className="alert alert-error" role="alert">
+              {error}
             </div>
           )}
 
-          <div className="form-group">
-            <label htmlFor="email">Email Address</label>
-            <input
-              id="email"
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="you@example.com"
-              required
-            />
-          </div>
+          <form onSubmit={handleSubmit} className="form-stack">
+            {mode === 'register' && (
+              <div className="form-group">
+                <label htmlFor="name">Full Name</label>
+                <input
+                  id="name"
+                  type="text"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  placeholder="e.g., Harikesh Patel"
+                  required
+                  minLength={2}
+                />
+              </div>
+            )}
 
-          {mode === 'register' && (
             <div className="form-group">
-              <label htmlFor="phone">Phone Number (10 digits)</label>
+              <label htmlFor="email">Email Address</label>
               <input
-                id="phone"
-                type="tel"
-                value={phone}
-                onChange={(e) => setPhone(e.target.value)}
-                placeholder="9876543210"
-                pattern="\d{10}"
-                title="Enter a valid 10-digit phone number"
+                id="email"
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="you@example.com"
                 required
               />
             </div>
-          )}
 
-          <div className="form-group">
-            <label htmlFor="password">Password</label>
-            <div className="password-field">
-              <input
-                id="password"
-                type={showPassword ? 'text' : 'password'}
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="Minimum 6 characters"
-                required
-                minLength={6}
-              />
+            {mode === 'register' && (
+              <div className="form-group">
+                <label htmlFor="phone">Phone Number (10 digits)</label>
+                <input
+                  id="phone"
+                  type="tel"
+                  value={phone}
+                  onChange={(e) => setPhone(e.target.value)}
+                  placeholder="9876543210"
+                  pattern="\d{10}"
+                  title="Enter a valid 10-digit phone number"
+                  required
+                />
+              </div>
+            )}
+
+            <div className="form-group">
+              <label htmlFor="password">Password</label>
+              <div className="password-field">
+                <input
+                  id="password"
+                  type={showPassword ? 'text' : 'password'}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder={
+                    mode === 'register'
+                      ? '6+ chars (A-Z, a-z, 0-9, symbol)'
+                      : 'Enter your password'
+                  }
+                  required
+                  minLength={6}
+                />
+                <button
+                  type="button"
+                  className="toggle-password"
+                  onClick={() => setShowPassword((prev) => !prev)}
+                >
+                  {showPassword ? 'Hide' : 'Show'}
+                </button>
+              </div>
+
+              {mode === 'register' && (
+                <ul className="password-rules" aria-label="Password requirements">
+                  <li className={passwordRules.minLength ? 'rule-met' : ''}>
+                    {passwordRules.minLength ? '✓' : '○'} Minimum 6 characters
+                  </li>
+                  <li className={passwordRules.hasUpper ? 'rule-met' : ''}>
+                    {passwordRules.hasUpper ? '✓' : '○'} 1 uppercase (A–Z)
+                  </li>
+                  <li className={passwordRules.hasLower ? 'rule-met' : ''}>
+                    {passwordRules.hasLower ? '✓' : '○'} 1 lowercase (a–z)
+                  </li>
+                  <li className={passwordRules.hasNumber ? 'rule-met' : ''}>
+                    {passwordRules.hasNumber ? '✓' : '○'} 1 number (0–9)
+                  </li>
+                  <li className={passwordRules.hasSpecial ? 'rule-met' : ''}>
+                    {passwordRules.hasSpecial ? '✓' : '○'} 1 special character (!@#$...)
+                  </li>
+                </ul>
+              )}
+            </div>
+
+            <button
+              type="submit"
+              className="btn btn-primary btn-full"
+              disabled={submitting || (mode === 'register' && !isPasswordStrong)}
+            >
+              {submitting
+                ? mode === 'login'
+                  ? 'Signing in…'
+                  : 'Creating account…'
+                : mode === 'login'
+                ? 'Sign In'
+                : 'Create Account'}
+            </button>
+          </form>
+
+          <div className="demo-box">
+            <span className="demo-title">Quick Demo Credentials</span>
+            <div className="demo-actions">
               <button
                 type="button"
-                className="toggle-password"
-                onClick={() => setShowPassword((prev) => !prev)}
+                className="btn btn-outline btn-sm"
+                onClick={() => fillDemo('patient@medislot.in')}
               >
-                {showPassword ? 'Hide' : 'Show'}
+                Patient Demo
+              </button>
+              <button
+                type="button"
+                className="btn btn-outline btn-sm"
+                onClick={() => fillDemo('doctor@medislot.in')}
+              >
+                Doctor Demo
               </button>
             </div>
-          </div>
-
-          <button type="submit" className="btn btn-primary btn-full" disabled={submitting}>
-            {submitting
-              ? mode === 'login'
-                ? 'Signing in…'
-                : 'Creating account…'
-              : mode === 'login'
-              ? 'Sign In'
-              : 'Create Account'}
-          </button>
-        </form>
-
-        <div className="demo-box">
-          <span className="demo-title">Quick Demo Credentials</span>
-          <div className="demo-actions">
-            <button
-              type="button"
-              className="btn btn-outline btn-sm"
-              onClick={() => fillDemo('patient@medislot.in')}
-            >
-              Patient Demo
-            </button>
-            <button
-              type="button"
-              className="btn btn-outline btn-sm"
-              onClick={() => fillDemo('doctor@medislot.in')}
-            >
-              Doctor Demo
-            </button>
           </div>
         </div>
       </div>

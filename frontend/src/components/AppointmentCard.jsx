@@ -16,20 +16,29 @@ function AppointmentCard({
   return (
     <article className="appointment-card" data-appointment-no={appointmentNo}>
       <div className="card-header">
-        <div>
+        <div className="card-title-block">
           <span className="appointment-no">{appointmentNo}</span>
           <h3 className="doctor-title">{doctorName}</h3>
           {specialization && <p className="doctor-spec">{specialization}</p>}
         </div>
 
         <div className="badge-group">
-          {visitType === 'video' && <span className="video-tag">VIDEO</span>}
+          {visitType === 'video' && (
+            <span className="video-tag" aria-label="Video consultation">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" aria-hidden="true">
+                <path d="M23 7l-7 5 7 5V7z" />
+                <rect x="1" y="5" width="15" height="14" rx="2" ry="2" />
+              </svg>
+              VIDEO
+            </span>
+          )}
           <span
             className="status-pill"
             style={{
               backgroundColor: statusStyle.bg,
               color: statusStyle.text,
               borderColor: statusStyle.border,
+              borderStyle: statusStyle.borderStyle || 'solid',
             }}
           >
             {statusStyle.label}
@@ -60,10 +69,10 @@ function AppointmentCard({
         <div className="card-actions">
           <button
             type="button"
-            className="btn btn-danger btn-sm"
+            className="btn btn-outline-danger btn-sm"
             onClick={() => onCancel(appointmentNo)}
           >
-            Cancel
+            Cancel Appointment
           </button>
         </div>
       )}

@@ -14,6 +14,7 @@ function DoctorPanel() {
 
   const [doctors, setDoctors] = useState([]);
   const [appointments, setAppointments] = useState([]);
+  const [queueFilter, setQueueFilter] = useState('All');
   const [loading, setLoading] = useState(true);
   const [feedback, setFeedback] = useState('');
   const [error, setError] = useState('');
@@ -66,9 +67,9 @@ function DoctorPanel() {
       if (updated) {
         setDoctors((prev) => prev.map((d) => (d._id === updated._id ? updated : d)));
         setFeedback(
-          `${updated.name} marked as ${
+          `${updated.name} set to ${
             updated.isAvailable ? 'Available' : 'Unavailable'
-          } (doctors cache invalidated).`
+          }. Cache key 'doctors:all' invalidated.`
         );
       }
     } catch (err) {
@@ -91,7 +92,7 @@ function DoctorPanel() {
           prev.map((a) => (a._id === updated._id ? updated : a))
         );
         setFeedback(
-          `Appointment ${updated.appointmentNo} moved to '${updated.status}'.`
+          `Appointment ${updated.appointmentNo} advanced to '${updated.status}'.`
         );
       }
     } catch (err) {
@@ -106,13 +107,18 @@ function DoctorPanel() {
     setManualAppointmentId('');
   };
 
+  const visibleQueue = appointments.filter(
+    (appt) => queueFilter === 'All' || appt.status === queueFilter
+  );
+
   return (
     <section className="page-container">
       <div className="page-header">
         <div>
-          <h1>Doctor Panel — Visit Status & Availability</h1>
+          <span className="eyebrow">Clinic Operations · Lazy Loaded</span>
+          <h1>Doctor Panel — Status & Availability</h1>
           <p className="muted">
-            Manage doctor availability (with cache invalidation) and advance patient visits sequentially:
+            Control roster availability and progress patient visits sequentially:
             booked → checked-in → in-consultation → completed.
           </p>
         </div>
@@ -130,13 +136,16 @@ function DoctorPanel() {
       )}
 
       {loading ? (
-        <div className="loading-card">Loading clinic schedule and doctors…</div>
+        <div className="loading-card">
+          <div className="spinner" aria-hidden="true" />
+          <span>Loading doctor roster and clinic queue…</span>
+        </div>
       ) : (
         <div className="doctor-grid">
           <div className="panel-card">
-            <h2>Doctor Availability Controls</h2>
+            <h2>Doctor Availability</h2>
             <p className="muted small">
-              Toggling availability updates MongoDB and immediately clears the <code>doctors:all</code> cache.
+              Toggling updates MongoDB and clears <code>doctors:all</code> cache.
             </p>
             <div className="stack-list">
               {doctors.map((doc) => (
@@ -171,7 +180,7 @@ function DoctorPanel() {
           <div className="panel-card">
             <h2>Appointment Status Updates</h2>
             <p className="muted small">
-              Advance active appointments one stage at a time along the clinical workflow.
+              Move patients forward one step at a time or enter an Appointment ID manually.
             </p>
 
             <form onSubmit={handleManualSubmit} className="inline-form">
@@ -186,11 +195,26 @@ function DoctorPanel() {
               </button>
             </form>
 
+            <div className="queue-tabs" role="tablist" aria-label="Filter queue by status">
+              {['All', 'booked', 'checked-in', 'in-consultation', 'completed', 'cancelled'].map(
+                (tab) => (
+                  <button
+                    key={tab}
+                    type="button"
+                    className={`queue-tab ${queueFilter === tab ? 'active' : ''}`}
+                    onClick={() => setQueueFilter(tab)}
+                  >
+                    {tab}
+                  </button>
+                )
+              )}
+            </div>
+
             <div className="stack-list">
-              {appointments.length === 0 ? (
-                <p className="muted">No patient appointments in the queue yet.</p>
+              {visibleQueue.length === 0 ? (
+                <p className="muted small">No appointments match the selected queue status.</p>
               ) : (
-                appointments.map((appt) => {
+                visibleQueue.map((appt) => {
                   const nextStatus = NEXT_STATUS_MAP[appt.status];
                   const badge = STATUS_COLOR_MAP[appt.status] || STATUS_COLOR_MAP.booked;
                   return (
@@ -204,13 +228,14 @@ function DoctorPanel() {
                               backgroundColor: badge.bg,
                               color: badge.text,
                               borderColor: badge.border,
+                              borderStyle: badge.borderStyle || 'solid',
                             }}
                           >
                             {appt.status}
                           </span>
                         </div>
                         <div className="muted small">
-                          Patient: <strong>{appt.patientId?.name || 'Patient'}</strong> ·{' '}
+                          <strong>{appt.patientId?.name || 'Patient'}</strong> ·{' '}
                           {appt.doctorId?.name || 'Doctor'} · {formatDateDDMMYYYY(appt.date)} @{' '}
                           {appt.timeSlot}
                         </div>
@@ -222,7 +247,7 @@ function DoctorPanel() {
                           className="btn btn-primary btn-sm"
                           onClick={() => handleAdvanceStatus(appt._id)}
                         >
-                          Move to {nextStatus}
+                          Move to {nextStatus} →
                         </button>
                       ) : (
                         <span className="muted small">Finalized</span>

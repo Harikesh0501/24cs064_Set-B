@@ -291,21 +291,21 @@ Plus development test accounts created idempotently by `seed.js` for rapid testi
 
 ## 5. UI Schema, Wireframes & Component Architecture (Tasks 1 & 2)
 
-### 5.1 Visual Design Tokens & Status Color Map
+### 5.1 Visual Design Tokens & Monochrome Status Color Map
 
-- **Primary Palette:** Clinical Teal (`#0F766E`), Deep Slate (`#0F172A`), Soft Ice Surface (`#F8FAFC`), Pure Card (`#FFFFFF`), Border (`#E2E8F0`)
-- **Typography:** System/Inter sans-serif for crisp readability; `tabular-nums` for fees, times, and appointment numbers.
-- **Status Pill Color Map (`STATUS_COLOR_MAP` inside `AppointmentCard`):**
+- **Primary Palette (Strict Monochrome Black & White):** Pure Black (`#000000` / `#0A0A0A`), Pure White (`#FFFFFF`), Neutral Canvas (`#F6F6F6`), Subtle Grayscale Borders (`#E5E5E5` / `#D4D4D4`), Secondary Ink (`#525252` / `#737373`) — zero non-monochrome hue accents.
+- **Typography:** Inter / system sans-serif for crisp editorial readability; `tabular-nums` for fees, times, and appointment numbers.
+- **Status Pill Style Map (`STATUS_COLOR_MAP` inside `AppointmentCard`):**
 
-| Status | Badge Background | Text / Border Color | Allowed User Action |
+| Status | Badge Background | Text & Border Treatment | Allowed User Action |
 | :--- | :--- | :--- | :--- |
-| `booked` | `#DBEAFE` (Blue) | `#1D4ED8` | Patient sees **Cancel** button; Doctor can move to `checked-in` |
-| `checked-in` | `#CCFBF1` (Teal) | `#0F766E` | Doctor can move to `in-consultation` |
-| `in-consultation` | `#FFEDD5` (Orange) | `#C2410C` | Doctor can move to `completed` |
-| `completed` | `#DCFCE7` (Green) | `#15803D` | Terminal state (no actions) |
-| `cancelled` | `#F1F5F9` (Grey) | `#475569` | Terminal state (slot freed) |
+| `booked` | `#0A0A0A` (Solid Black) | `#FFFFFF` text, solid `#0A0A0A` border | Patient sees **Cancel Appointment** button; Doctor can move to `checked-in` |
+| `checked-in` | `#404040` (Dark Charcoal) | `#FFFFFF` text, solid `#404040` border | Doctor can move to `in-consultation` |
+| `in-consultation` | `#FFFFFF` (Pure White) | `#0A0A0A` text, solid `#0A0A0A` border | Doctor can move to `completed` |
+| `completed` | `#E5E5E5` (Light Gray) | `#171717` text, solid `#A3A3A3` border | Terminal state (no actions) |
+| `cancelled` | `#FAFAFA` (Soft White) | `#737373` text, dashed `#D4D4D4` border | Terminal state (slot freed) |
 
-- **Visit Type Badge:** `"VIDEO"` pill rendered **only when** `visitType === 'video'` (purple/indigo accent `#EDE9FE` / `#6D28D9`).
+- **Visit Type Badge:** Outlined monochrome `"VIDEO"` pill (`#FFFFFF` bg, `#000000` border & ink + camera SVG) rendered **only when** `visitType === 'video'`.
 
 ### 5.2 Routing & Access Control Matrix
 
@@ -602,8 +602,8 @@ Measured directly from `vite build` (`frontend/`):
 
 | Build Variant | Main JS Bundle Filename | Main JS Size (Raw / Gzip) | Separate `DoctorPanel` Chunk |
 | :--- | :--- | :--- | :--- |
-| **Before `React.lazy`** (eager import) | `dist/assets/index-CaBc1hiY.js` | `252.23 kB` / `83.34 kB` | None |
-| **After `React.lazy + Suspense`** | `dist/assets/index-DcGbfdzl.js` | `249.04 kB` / `82.99 kB` | `dist/assets/DoctorPanel-CV0EEcrw.js` (`4.65 kB` / `1.75 kB` gzip) |
+| **Before `React.lazy`** (eager import) | `dist/assets/index-1CjDXFto.js` | `256.47 kB` / `84.33 kB` | None |
+| **After `React.lazy + Suspense`** | `dist/assets/index-jOJJaLq5.js` | `252.83 kB` / `83.96 kB` | `dist/assets/DoctorPanel-D5ijsb6D.js` (`5.15 kB` / `1.94 kB` gzip) |
 
 Splitting `DoctorPanel` with `React.lazy` + `Suspense` moves the doctor-only dashboard out of the initial bundle so patients downloading `/` or `/book` never fetch doctor panel code until `/doctor` is opened.
 

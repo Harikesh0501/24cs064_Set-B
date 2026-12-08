@@ -126,9 +126,10 @@ function BookAppointmentPage() {
     <section className="page-container">
       <div className="page-header">
         <div>
+          <span className="eyebrow">Schedule Visit</span>
           <h1>Book an Appointment</h1>
           <p className="muted">
-            Select a specialist, choose your preferred date, slot, and visit mode.
+            Choose a specialist, visit date, time slot, and consultation mode.
           </p>
         </div>
         <Link to="/my-appointments" className="btn btn-outline">
@@ -143,12 +144,15 @@ function BookAppointmentPage() {
       )}
 
       {loadingDoctors ? (
-        <div className="loading-card">Loading clinic doctors and consultation fees…</div>
+        <div className="loading-card">
+          <div className="spinner" aria-hidden="true" />
+          <span>Loading clinic doctors and consultation fees…</span>
+        </div>
       ) : (
         <div className="booking-grid">
           <form onSubmit={handleSubmit} className="panel-card form-stack">
             <div className="form-group">
-              <label htmlFor="doctor">Doctor</label>
+              <label htmlFor="doctor">Specialist Doctor</label>
               <select
                 id="doctor"
                 value={doctorId}
@@ -195,10 +199,29 @@ function BookAppointmentPage() {
                   value={visitType}
                   onChange={(e) => setVisitType(e.target.value)}
                 >
-                  <option value="in-person">In-Person Visit (100% fee)</option>
+                  <option value="in-person">In-Person Visit</option>
                   <option value="video">Video Consultation (20% off)</option>
                 </select>
               </div>
+            </div>
+
+            <div className="visit-toggle-grid" role="group" aria-label="Visit mode quick select">
+              <button
+                type="button"
+                className={`visit-option ${visitType === 'in-person' ? 'selected' : ''}`}
+                onClick={() => setVisitType('in-person')}
+              >
+                <span className="visit-option-title">In-Person Clinic Visit</span>
+                <span className="visit-option-sub">100% standard consultation fee</span>
+              </button>
+              <button
+                type="button"
+                className={`visit-option ${visitType === 'video' ? 'selected' : ''}`}
+                onClick={() => setVisitType('video')}
+              >
+                <span className="visit-option-title">Video Consultation</span>
+                <span className="visit-option-sub">80% fee (20% tele-visit discount)</span>
+              </button>
             </div>
 
             <div className="form-group">
@@ -216,7 +239,7 @@ function BookAppointmentPage() {
                   const isTaken = bookedSlots.includes(slot);
                   return (
                     <option key={slot} value={slot}>
-                      {slot} {isTaken ? '(Already Booked)' : '(Available)'}
+                      {slot} {isTaken ? '(Booked)' : '(Available)'}
                     </option>
                   );
                 })}
@@ -238,8 +261,8 @@ function BookAppointmentPage() {
                         setBookingError('');
                       }}
                     >
-                      {slot}
-                      {isTaken && <span className="slot-tag">Booked</span>}
+                      <span>{slot}</span>
+                      <span className="slot-tag">{isTaken ? 'Taken' : 'Open'}</span>
                     </button>
                   );
                 })}
@@ -247,14 +270,14 @@ function BookAppointmentPage() {
             </div>
 
             <div className="form-group">
-              <label htmlFor="notes">Symptoms / Notes (Optional)</label>
+              <label htmlFor="notes">Clinical Notes / Symptoms (Optional)</label>
               <textarea
                 id="notes"
                 rows={2}
                 maxLength={300}
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
-                placeholder="Brief reason for consultation..."
+                placeholder="Brief reason for visit..."
               />
             </div>
 
@@ -266,10 +289,10 @@ function BookAppointmentPage() {
 
             {bookingResult && (
               <div className="alert alert-success" role="status">
-                <strong>Booking Confirmed!</strong> Appointment Number:{' '}
+                <strong>Appointment Confirmed.</strong> Reference:{' '}
                 <span className="mono">{bookingResult.appointmentNo}</span>.{' '}
                 <Link to="/my-appointments" className="inline-link">
-                  Track in My Appointments →
+                  View in My Appointments →
                 </Link>
               </div>
             )}
@@ -280,7 +303,8 @@ function BookAppointmentPage() {
           </form>
 
           <aside className="panel-card summary-card">
-            <h2>Live Fee & Visit Summary</h2>
+            <span className="eyebrow">Live Calculation</span>
+            <h2>Booking Summary</h2>
             {selectedDoctor ? (
               <div className="summary-list">
                 <div className="summary-row">
@@ -288,11 +312,11 @@ function BookAppointmentPage() {
                   <strong>{selectedDoctor.name}</strong>
                 </div>
                 <div className="summary-row">
-                  <span>Department</span>
+                  <span>Specialization</span>
                   <span>{selectedDoctor.specialization}</span>
                 </div>
                 <div className="summary-row">
-                  <span>Doctor Status</span>
+                  <span>Availability</span>
                   <span
                     className={`availability-dot ${
                       selectedDoctor.isAvailable ? 'available' : 'unavailable'
@@ -302,9 +326,9 @@ function BookAppointmentPage() {
                   </span>
                 </div>
                 <div className="summary-row">
-                  <span>Date & Slot</span>
+                  <span>Date & Time</span>
                   <span>
-                    {formatDateDDMMYYYY(date)} at {timeSlot}
+                    {formatDateDDMMYYYY(date)} · {timeSlot}
                   </span>
                 </div>
                 <div className="summary-row">
@@ -317,16 +341,17 @@ function BookAppointmentPage() {
                 </div>
                 <div className="summary-divider" />
                 <div className="payable-banner">
-                  Payable fee: <strong>₹{payableFee}</strong>
+                  <span>Payable fee:</span>
+                  <strong>₹{payableFee}</strong>
                 </div>
                 <p className="muted small">
                   {visitType === 'video'
-                    ? '20% tele-consultation discount applied automatically.'
+                    ? '20% video consultation reduction applied automatically.'
                     : 'Standard in-clinic consultation fee applies.'}
                 </p>
               </div>
             ) : (
-              <p className="muted">Choose a doctor to preview fee and availability.</p>
+              <p className="muted">Choose a doctor to preview fee and slot availability.</p>
             )}
           </aside>
         </div>

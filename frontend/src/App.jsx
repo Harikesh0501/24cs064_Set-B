@@ -38,7 +38,14 @@ function App() {
                 path="/doctor"
                 element={
                   <ProtectedRoute allowedRoles={['doctor']}>
-                    <Suspense fallback={<div className="loading-card">Loading doctor tools…</div>}>
+                    <Suspense
+                      fallback={
+                        <div className="loading-card">
+                          <div className="spinner" aria-hidden="true" />
+                          <span>Loading doctor tools…</span>
+                        </div>
+                      }
+                    >
                       <DoctorPanel />
                     </Suspense>
                   </ProtectedRoute>
@@ -47,6 +54,12 @@ function App() {
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
           </main>
+          <footer className="app-footer">
+            <div className="footer-inner">
+              <span>MediSlot Clinic Appointment Booking System</span>
+              <span>Monochrome Clinical Interface · ITUE301 Set B</span>
+            </div>
+          </footer>
         </div>
       </BrowserRouter>
     </AuthProvider>

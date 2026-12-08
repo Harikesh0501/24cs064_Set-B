@@ -26,35 +26,41 @@ export const NEXT_STATUS_MAP = {
   'in-consultation': 'completed',
 };
 
+// Strict monochrome black, white & grayscale status map with distinct visual treatments
 export const STATUS_COLOR_MAP = {
   booked: {
-    bg: '#dbeafe',
-    text: '#1d4ed8',
-    border: '#93c5fd',
+    bg: '#0a0a0a',
+    text: '#ffffff',
+    border: '#0a0a0a',
+    borderStyle: 'solid',
     label: 'booked',
   },
   'checked-in': {
-    bg: '#ccfbf1',
-    text: '#0f766e',
-    border: '#5eead4',
+    bg: '#404040',
+    text: '#ffffff',
+    border: '#404040',
+    borderStyle: 'solid',
     label: 'checked-in',
   },
   'in-consultation': {
-    bg: '#ffedd5',
-    text: '#c2410c',
-    border: '#fdba74',
+    bg: '#ffffff',
+    text: '#0a0a0a',
+    border: '#0a0a0a',
+    borderStyle: 'solid',
     label: 'in-consultation',
   },
   completed: {
-    bg: '#dcfce7',
-    text: '#15803d',
-    border: '#86efac',
+    bg: '#e5e5e5',
+    text: '#171717',
+    border: '#a3a3a3',
+    borderStyle: 'solid',
     label: 'completed',
   },
   cancelled: {
-    bg: '#f1f5f9',
-    text: '#475569',
-    border: '#cbd5e1',
+    bg: '#fafafa',
+    text: '#737373',
+    border: '#d4d4d4',
+    borderStyle: 'dashed',
     label: 'cancelled',
   },
 };

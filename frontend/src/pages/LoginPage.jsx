@@ -60,13 +60,41 @@ function LoginPage() {
   };
 
   return (
-    <section className="auth-wrapper">
+    <section className="auth-shell">
+      <div className="auth-showcase">
+        <div>
+          <span className="showcase-badge">MediSlot · Clinical Scheduling</span>
+          <h1>Precision Clinic Booking Without Register Clashes.</h1>
+          <p className="showcase-copy">
+            Replace manual phone registers with verified time-slot locking, transparent consultation
+            pricing, and real-time visit tracking across every speciality.
+          </p>
+        </div>
+
+        <ul className="feature-list">
+          <li>
+            <span className="feature-dot" aria-hidden="true" />
+            <span>Zero double-booked slots with atomic slot-conflict checks per doctor & date.</span>
+          </li>
+          <li>
+            <span className="feature-dot" aria-hidden="true" />
+            <span>Automatic 20% fee calculation preview for Video vs. In-Person consultations.</span>
+          </li>
+          <li>
+            <span className="feature-dot" aria-hidden="true" />
+            <span>Live clinical workflow progression from booked to completed.</span>
+          </li>
+        </ul>
+      </div>
+
       <div className="auth-card">
         <div className="auth-header">
-          <span className="eyebrow">Multi-Speciality Clinic Portal</span>
-          <h1>Welcome to MediSlot</h1>
-          <p className="muted">
-            Book verified doctor slots online, track your consultation status, and avoid phone queue clashes.
+          <span className="eyebrow">Patient & Doctor Access</span>
+          <h2>{mode === 'login' ? 'Sign in to MediSlot' : 'Create Patient Account'}</h2>
+          <p className="muted small">
+            {mode === 'login'
+              ? 'Access your appointment dashboard or doctor clinic panel.'
+              : 'Register once to book appointments and manage upcoming visits.'}
           </p>
         </div>
 
@@ -87,7 +115,7 @@ function LoginPage() {
             className={`tab-btn ${mode === 'register' ? 'active' : ''}`}
             onClick={() => switchMode('register')}
           >
-            Create Patient Account
+            Register Patient
           </button>
         </div>
 
@@ -170,26 +198,26 @@ function LoginPage() {
                 : 'Creating account…'
               : mode === 'login'
               ? 'Sign In'
-              : 'Register & Continue'}
+              : 'Create Account'}
           </button>
         </form>
 
         <div className="demo-box">
-          <span className="demo-title">Quick Demo Accounts (Seeded):</span>
+          <span className="demo-title">Quick Demo Credentials</span>
           <div className="demo-actions">
             <button
               type="button"
               className="btn btn-outline btn-sm"
               onClick={() => fillDemo('patient@medislot.in')}
             >
-              Use Patient Demo
+              Patient Demo
             </button>
             <button
               type="button"
               className="btn btn-outline btn-sm"
               onClick={() => fillDemo('doctor@medislot.in')}
             >
-              Use Doctor Demo
+              Doctor Demo
             </button>
           </div>
         </div>

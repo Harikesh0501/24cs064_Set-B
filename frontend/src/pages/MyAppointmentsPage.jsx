@@ -74,7 +74,7 @@ function MyAppointmentsPage() {
         setAppointments((prev) =>
           prev.map((item) => (item._id === updated._id ? updated : item))
         );
-        setActionMessage(`Appointment ${appointmentNo} has been cancelled.`);
+        setActionMessage(`Appointment ${appointmentNo} cancelled successfully.`);
       }
     } catch (err) {
       if (err.response?.status === 401) {
@@ -104,13 +104,18 @@ function MyAppointmentsPage() {
   const bookedCount = appointments.filter((a) => a.status === 'booked').length;
   const completedCount = appointments.filter((a) => a.status === 'completed').length;
   const cancelledCount = appointments.filter((a) => a.status === 'cancelled').length;
+  const hasActiveFilters =
+    statusFilter !== 'All' || typeFilter !== 'All' || searchQuery.trim() !== '';
 
   return (
     <section className="page-container">
       <div className="page-header">
         <div>
+          <span className="eyebrow">Patient Records</span>
           <h1>My Appointments</h1>
-          <p className="muted">Track upcoming visits, filter by status or mode, and manage bookings.</p>
+          <p className="muted">
+            Track scheduled visits, filter instantly on the client, and manage cancellations.
+          </p>
         </div>
         <Link to="/book" className="btn btn-primary">
           + Book New Appointment
@@ -120,7 +125,7 @@ function MyAppointmentsPage() {
       {!loading && !error && (
         <div className="stats-bar">
           <div className="stat-chip">
-            <span className="stat-label">Total</span>
+            <span className="stat-label">Total Visits</span>
             <strong>{appointments.length}</strong>
           </div>
           <div className="stat-chip">
@@ -140,7 +145,7 @@ function MyAppointmentsPage() {
 
       <div className="filter-bar">
         <div className="form-group">
-          <label htmlFor="statusFilter">Filter by Status</label>
+          <label htmlFor="statusFilter">Status</label>
           <select
             id="statusFilter"
             value={statusFilter}
@@ -155,7 +160,7 @@ function MyAppointmentsPage() {
         </div>
 
         <div className="form-group">
-          <label htmlFor="typeFilter">Filter by Visit Type</label>
+          <label htmlFor="typeFilter">Visit Type</label>
           <select
             id="typeFilter"
             value={typeFilter}
@@ -169,15 +174,35 @@ function MyAppointmentsPage() {
           </select>
         </div>
 
-        <div className="form-group search-group">
-          <label htmlFor="searchAppointments">Search (No. or Doctor)</label>
+        <div className="form-group">
+          <label htmlFor="searchAppointments">Search</label>
           <input
             id="searchAppointments"
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="e.g., MS... or Dr. Priya"
+            placeholder="Appointment no. or doctor..."
           />
+        </div>
+
+        <div className="filter-footer">
+          <span>
+            Showing <strong>{filteredAppointments.length}</strong> of{' '}
+            <strong>{appointments.length}</strong> appointments
+          </span>
+          {hasActiveFilters && (
+            <button
+              type="button"
+              className="btn btn-outline btn-sm"
+              onClick={() => {
+                setStatusFilter('All');
+                setTypeFilter('All');
+                setSearchQuery('');
+              }}
+            >
+              Reset Filters
+            </button>
+          )}
         </div>
       </div>
 
@@ -187,7 +212,12 @@ function MyAppointmentsPage() {
         </div>
       )}
 
-      {loading && <div className="loading-card">Loading your appointments…</div>}
+      {loading && (
+        <div className="loading-card">
+          <div className="spinner" aria-hidden="true" />
+          <span>Loading your appointments…</span>
+        </div>
+      )}
 
       {!loading && error && (
         <div className="alert alert-error" role="alert">
@@ -201,7 +231,7 @@ function MyAppointmentsPage() {
           <p className="muted">
             {appointments.length === 0
               ? 'You have not booked any appointments yet.'
-              : 'Try adjusting your status, visit type, or search filter.'}
+              : 'Adjust your status, visit-type, or search filters to view other records.'}
           </p>
           {appointments.length === 0 && (
             <Link to="/book" className="btn btn-primary">
